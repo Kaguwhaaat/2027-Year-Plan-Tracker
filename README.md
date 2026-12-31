@@ -18,7 +18,7 @@ Open http://localhost:3000. With no Supabase keys the app runs in **browser-only
 ## Connect Supabase
 
 1. Create a project at supabase.com.
-2. In the SQL editor, run `supabase/migrations/20270101000000_init.sql` once on the empty project. It creates the tables, constraints, triggers and row-level security policies.
+2. In the SQL editor, run each file in `supabase/migrations` once, in filename order, on the empty project. They create the tables, constraints, triggers and row-level security policies.
 3. Copy `.env.example` to `.env.local` and fill in the project URL and **publishable** key. Never use the secret or service-role key here: these values reach the browser.
 4. Under Authentication > URL Configuration, set the Site URL to your address and add these redirect URLs:
    - `http://localhost:3000/auth/confirm**`
@@ -44,7 +44,7 @@ npm test
 npm run build
 ```
 
-`tests/database.test.ts` runs the real migration in an embedded Postgres and checks that one user cannot read or change another's rows.
+`tests/database.test.ts` runs the real migrations in an embedded Postgres and checks that one user cannot read or change another's rows.
 
 ## How it is laid out
 
