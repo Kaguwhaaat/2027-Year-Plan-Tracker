@@ -66,7 +66,7 @@ export default function Onboarding() {
       title: "What matters most in 2027?", intro: "Name up to three priorities. They stay at the top of your overview.",
       content: priorities.map((p, i) => (
         <label key={i} className="flex items-center gap-4">
-          <span className="display w-7 text-4xl text-red" aria-hidden>{i + 1}</span><span className="sr-only">Priority {i + 1}</span>
+          <span className="display w-7 text-4xl text-mark" aria-hidden>{i + 1}</span><span className="sr-only">Priority {i + 1}</span>
           <input className="input text-lg" maxLength={120} value={p} placeholder={["Finish what I start", "", ""][i]} onChange={(e) => setPriorities(priorities.map((x, j) => (j === i ? e.target.value : x)))} />
         </label>
       )),
@@ -78,7 +78,7 @@ export default function Onboarding() {
         <div className="flex flex-wrap gap-2">
           {[...IDEAS, ...cats.filter((c) => !IDEAS.includes(c))].filter((n) => !ws.categories.some((c) => c.name === n)).map((n) => (
             <button key={n} type="button" aria-pressed={cats.includes(n)} onClick={() => setCats((c) => (c.includes(n) ? c.filter((x) => x !== n) : [...c, n]))}
-              className={cx("min-h-11 border-2 border-ink px-4 font-medium transition-colors", cats.includes(n) ? "bg-yellow" : "bg-panel hover:bg-shade")}>{n}</button>
+              className={cx("min-h-11 border-2 border-ink px-4 font-medium transition-colors", cats.includes(n) ? "bg-accent" : "bg-panel hover:bg-shade")}>{n}</button>
           ))}
         </div>
         <div className="flex gap-2">
@@ -107,7 +107,7 @@ export default function Onboarding() {
       title: "How do you like to measure progress?", intro: "This is the starting choice for new goals. Each goal can use a different one.",
       content: <div role="radiogroup" aria-label="Measure progress by" className="grid gap-2 sm:grid-cols-2">
         {(Object.keys(PROGRESS_LABEL) as ProgressType[]).map((t) => (
-          <label key={t} className="cursor-pointer border-2 border-ink bg-panel p-4 has-checked:bg-yellow has-focus-visible:outline-3">
+          <label key={t} className="cursor-pointer border-2 border-ink bg-panel p-4 has-checked:bg-accent has-focus-visible:outline-3">
             <input type="radio" name="type" className="sr-only" checked={type === t} onChange={() => setType(t)} />
             <strong className="block text-lg">{PROGRESS_LABEL[t]}</strong>{PROGRESS_HELP[t]}
           </label>
@@ -145,7 +145,7 @@ export default function Onboarding() {
       </header>
       <ol className="flex border-b-2 border-ink bg-paper" aria-label="Setup steps">
         {STEPS.map((n, i) => (
-          <li key={n} aria-current={i === step ? "step" : undefined} className={cx("flex-1 border-ink px-3 py-2 text-sm font-medium not-last:border-r-2 sm:px-5", i === step ? "bg-yellow" : i < step && "bg-ink text-paper")}>
+          <li key={n} aria-current={i === step ? "step" : undefined} className={cx("flex-1 border-ink px-3 py-2 text-sm font-medium not-last:border-r-2 sm:px-5", i === step ? "bg-accent" : i < step && "bg-ink text-paper")}>
             <span className="data mr-2">{i + 1}</span><span className="max-sm:sr-only">{n}</span>
           </li>
         ))}

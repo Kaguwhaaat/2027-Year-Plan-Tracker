@@ -31,7 +31,7 @@ export function MapDemo() {
     <div className="h-[26rem] border-4 border-ink bg-paper sm:h-[32rem]" role="group" aria-label="Example Year Map. Drag the nodes to rearrange it.">
       <ReactFlow<MapNode, LineEdge> nodes={nodes} edges={EDGES} nodeTypes={nodeTypes} edgeTypes={edgeTypes} onNodesChange={(c: NodeChangeset<MapNode>) => setNodes((n) => c.applyTo(n))}
         fitView fitViewOptions={{ padding: "6%" }} minZoom={0.2} nodesConnectable={false} connectionMode={ConnectionMode.Loose} deleteKeyCode={null} zoomOnScroll={false} preventScrolling={false} forceColorMode="light" className="bg-paper!">
-        <Background color="#c9bda5" gap={28} size={2} />
+        <Background color="var(--line)" gap={28} size={2} />
       </ReactFlow>
     </div>
   );

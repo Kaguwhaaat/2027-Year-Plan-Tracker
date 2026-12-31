@@ -193,7 +193,7 @@ function DayPicker({ value }: { value: number[] }) {
       <legend className="mb-1 text-sm font-semibold">Days</legend>
       <div className="flex flex-wrap gap-1">
         {DAYS.map(([label, n]) => (
-          <label key={n} className={cx("grid h-11 min-w-10 flex-1 cursor-pointer place-items-center border-2 border-ink bg-white text-sm font-medium has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-3 has-focus-visible:outline-red")}>
+          <label key={n} className={cx("grid h-11 min-w-10 flex-1 cursor-pointer place-items-center border-2 border-ink bg-field text-sm font-medium has-checked:bg-ink has-checked:text-paper has-focus-visible:outline-3 has-focus-visible:outline-mark")}>
             <input type="checkbox" name="weekdays[]" value={n} defaultChecked={value.includes(n)} className="sr-only" />{label}
           </label>
         ))}

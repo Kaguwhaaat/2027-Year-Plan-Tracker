@@ -55,7 +55,7 @@ export function SidePanel({ model, selected, onSelect }: { model: MapModel; sele
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
             <dt className="text-muted">Under</dt><dd>{node.parent && node.parent !== "year" ? <button className="text-left font-medium underline underline-offset-2" onClick={() => onSelect(node.parent)}>{parentTitle(model, node.parent)}</button> : parentTitle(model, node.parent)}</dd>
             {ref.type === "goal" && <><dt className="text-muted">Status</dt><dd><label><span className="sr-only">Status</span>
-              <select className="border-2 border-ink bg-white px-2 py-1" value={(entity as Goal).status} onChange={(e) => commit(updateGoal(ws, ref.id, { status: e.target.value as Goal["status"] }, today))}>
+              <select className="border-2 border-ink bg-field px-2 py-1" value={(entity as Goal).status} onChange={(e) => commit(updateGoal(ws, ref.id, { status: e.target.value as Goal["status"] }, today))}>
                 {Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label></dd></>}
             {"priority" in entity && <><dt className="text-muted">Priority</dt><dd className="capitalize">{entity.priority}</dd></>}
             {date && <><dt className="text-muted">{ref.type === "task" ? "Due" : "Target"}</dt><dd>{fmt(date)}</dd></>}
@@ -102,7 +102,7 @@ export function SidePanel({ model, selected, onSelect }: { model: MapModel; sele
 function Frame({ label, title, onClose, children }: { label: string; title: string; onClose: () => void; children: React.ReactNode }) {
   return (
     <aside aria-label={`${label} details`} className="rise absolute inset-x-0 bottom-0 z-20 max-h-[70%] overflow-y-auto border-t-4 border-ink bg-paper sm:inset-x-auto sm:inset-y-0 sm:right-0 sm:max-h-none sm:w-96 sm:border-t-0 sm:border-l-4">
-      <div className="sticky top-0 z-10 flex items-start gap-3 border-b-2 border-ink bg-yellow p-4">
+      <div className="sticky top-0 z-10 flex items-start gap-3 border-b-2 border-ink bg-accent p-4">
         <div className="min-w-0 flex-1"><p className="data">{label}</p><h2 className="text-xl leading-tight font-bold break-words">{title}</h2></div>
         <IconButton label="Close details" onClick={onClose}><X /></IconButton>
       </div>

@@ -10,6 +10,7 @@ import { categoryOf } from "@/lib/hierarchy";
 import { byLogOrder, goalHabits, goalProgress, goalTasks, num } from "@/lib/progress";
 import { newestFirst } from "@/lib/reflections";
 import type { Goal } from "@/lib/types";
+import { hue, inkOn } from "@/lib/theme";
 import { useWorkspace } from "./app/workspace-provider";
 import { TrendChart } from "./charts";
 import { useComposer } from "./forms/composer";
@@ -18,7 +19,7 @@ import { GoalCard } from "./goal-card";
 import { HabitRow } from "./habit-row";
 import { ReflectionEntry } from "./reflection-entry";
 import { WorkRow } from "./task-row";
-import { AreaField, Button, ButtonLink, Empty, Form, IconButton, inkOn, ProgressReadout, Section } from "./ui";
+import { AreaField, Button, ButtonLink, Empty, Form, IconButton, ProgressReadout, Section } from "./ui";
 
 export function GoalDetail({ id }: { id: string }) {
   const { ws, today, commit } = useWorkspace();
@@ -45,9 +46,9 @@ export function GoalDetail({ id }: { id: string }) {
     <>
       <nav aria-label="Breadcrumb" className="mb-4"><Link href="/goals" className="inline-block py-1 underline underline-offset-4">Goals</Link>{parent && <> / <Link href={`/goals/${parent.id}`} className="inline-block py-1 underline underline-offset-4">{parent.title}</Link></>}</nav>
       <header className="mb-8 border-b-4 border-ink pb-6">
-        {cat && <p className="data mb-3 inline-block border-2 border-ink px-2 py-0.5" style={{ background: cat.color, color: inkOn(cat.color) }}>{cat.name}</p>}
+        {cat && <p className="data mb-3 inline-block border-2 border-ink px-2 py-0.5" style={{ background: hue(cat.color), color: inkOn(cat.color) }}>{cat.name}</p>}
         <h1 className="display max-w-5xl text-5xl break-words sm:text-6xl xl:text-7xl">{goal.title}</h1>
-        {goal.motivation && <p className="mt-4 max-w-prose border-l-8 border-yellow pl-4 text-xl">{goal.motivation}</p>}
+        {goal.motivation && <p className="mt-4 max-w-prose border-l-8 border-accent pl-4 text-xl">{goal.motivation}</p>}
         {goal.description && <p className="mt-4 max-w-prose whitespace-pre-wrap">{goal.description}</p>}
         <div className="mt-6 flex flex-wrap gap-2">
           <Button onClick={() => c.logProgress(goal)}>Log progress</Button>
@@ -62,7 +63,7 @@ export function GoalDetail({ id }: { id: string }) {
         <section aria-label="Progress" className="panel self-start p-5 sm:p-7 xl:col-span-7">
           <ProgressReadout p={p} title={goal.title} />
           {p.percent === 100 && goal.status !== "completed" && goal.status !== "archived" && p.word === "complete" && (
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 bg-yellow p-4"><p className="font-semibold">You&apos;ve reached the target.</p><Button variant="ink" onClick={() => setStatus("completed")}>Mark goal complete</Button></div>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 bg-accent p-4"><p className="font-semibold">You&apos;ve reached the target.</p><Button variant="ink" onClick={() => setStatus("completed")}>Mark goal complete</Button></div>
           )}
         </section>
         <dl className="grid grid-cols-[auto_1fr] content-start items-center gap-x-6 gap-y-2.5 xl:col-span-5">

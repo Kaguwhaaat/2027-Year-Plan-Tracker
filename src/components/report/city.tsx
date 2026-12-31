@@ -13,6 +13,8 @@ const TALLEST = 4;
 /** Ordered dithering: turns greys into the coarse dots of a photocopy. */
 const BAYER = [0, 32, 8, 40, 2, 34, 10, 42, 48, 16, 56, 24, 50, 18, 58, 26, 12, 44, 4, 36, 14, 46, 6, 38, 60, 28, 52, 20, 62, 30, 54, 22, 3, 35, 11, 43, 1, 33, 9, 41, 51, 19, 59, 27, 49, 17, 57, 25, 15, 47, 7, 39, 13, 45, 5, 37, 63, 31, 55, 23, 61, 29, 53, 21];
 const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+/** A canvas can't use `var(--name)`, so look up what it stands for here. */
+const resolve = (color: string, at: Element) => (color.startsWith("var(") ? getComputedStyle(at).getPropertyValue(color.slice(4, -1)).trim() : color);
 
 /** The period as a concrete city, drawn in two colours. Heights are the recorded counts; nothing else is implied by it. */
 export function City({ plan, label, view, ink, lit, width = 480, height = 360, moving, still, className }: Props) {
@@ -103,7 +105,7 @@ function draw(ctx: CanvasRenderingContext2D, plan: Tower[], view: View, ink: str
       if (cap) block(x, z, 0.46, h * 0.8, h);
     });
 
-  const image = ctx.getImageData(0, 0, W, H), d = image.data, dark = rgb(ink), light = rgb(lit);
+  const image = ctx.getImageData(0, 0, W, H), d = image.data, dark = rgb(resolve(ink, ctx.canvas)), light = rgb(resolve(lit, ctx.canvas));
   for (let i = 0, n = 0; i < d.length; i += 4, n++) {
     if (d[i + 3] < 110) { d[i + 3] = 0; continue; }
     const c = d[i] / 4 > BAYER[(Math.floor(n / W) % 8) * 8 + ((n % W) % 8)] ? light : dark;

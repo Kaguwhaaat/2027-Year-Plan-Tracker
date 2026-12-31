@@ -28,6 +28,9 @@ export interface Profile {
   default_progress_type: ProgressType;
   onboarded_at: string | null;
   map_settings: MapSettings;
+  /** Missing until the theme update has been run on the database, and in browser-only plans that never chose. */
+  theme_mode?: string;
+  theme_scheme?: string;
 }
 export interface MapSettings {
   viewport?: { x: number; y: number; zoom: number };

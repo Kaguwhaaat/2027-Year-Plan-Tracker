@@ -5,7 +5,8 @@ import { Check, Minus, Plus } from "lucide-react";
 import { memo } from "react";
 import { NODE_W } from "@/lib/layout";
 import type { NodeType } from "@/lib/types";
-import { cx, inkOn } from "../ui";
+import { hue, inkOn } from "@/lib/theme";
+import { cx } from "../ui";
 
 export type ItemData = {
   title: string;
@@ -24,7 +25,7 @@ export type ItemNode = Node<ItemData, "item">;
 export type YearNode = Node<{ children: number; collapsed: boolean; onToggle?: () => void }, "year">;
 export type MapNode = ItemNode | YearNode;
 
-const handleClass = "size-3.5! rounded-none! border-2! border-ink! bg-white! hover:bg-yellow!";
+const handleClass = "size-3.5! rounded-none! border-2! border-ink! bg-field! hover:bg-accent!";
 const Handles = ({ show }: { show: boolean }) => (
   <>
     <Handle id="l" type="source" position={Position.Left} isConnectable={show} className={cx(handleClass, !show && "opacity-0!")} aria-label="Drag to connect" />
@@ -34,7 +35,7 @@ const Handles = ({ show }: { show: boolean }) => (
 function Toggle({ count, collapsed, onToggle, title }: { count: number; collapsed: boolean; onToggle?: () => void; title: string }) {
   if (!count || !onToggle) return null;
   return (
-    <button type="button" className="nodrag nopan data absolute -bottom-3.5 left-1/2 flex h-6 -translate-x-1/2 items-center gap-0.5 border-2 border-ink bg-white px-1.5 hover:bg-yellow"
+    <button type="button" className="nodrag nopan data absolute -bottom-3.5 left-1/2 flex h-6 -translate-x-1/2 items-center gap-0.5 border-2 border-ink bg-field px-1.5 text-ink hover:bg-accent"
       aria-expanded={!collapsed} aria-label={`${collapsed ? "Expand" : "Collapse"} ${title}, ${count} inside`} onClick={(e) => { e.stopPropagation(); onToggle(); }}>
       {collapsed ? <Plus className="size-3.5" /> : <Minus className="size-3.5" />}{count}
     </button>
@@ -44,17 +45,17 @@ function Toggle({ count, collapsed, onToggle, title }: { count: number; collapse
 export const ItemNodeView = memo(function ItemNodeView({ data: d, selected }: NodeProps<ItemNode>) {
   const solid = d.type === "category";
   return (
-    <div style={{ width: NODE_W, ...(solid ? { background: d.color, color: inkOn(d.color) } : {}) }}
-      className={cx("relative border-2 border-ink transition-opacity", !solid && "bg-panel", d.dim && "opacity-20", selected && "outline-4 outline-offset-2 outline-yellow",
+    <div style={{ width: NODE_W, ...(solid ? { background: hue(d.color), color: inkOn(d.color) } : {}) }}
+      className={cx("relative border-2 border-ink transition-opacity", !solid && "bg-panel", d.dim && "opacity-20", selected && "outline-4 outline-offset-2 outline-accent",
         d.type === "goal" && "border-3", (d.type === "task" || d.type === "habit") && "border-[1.5px]")}>
       <Handles show={Boolean(d.onToggle)} />
       {solid ? <p className="display px-3 py-3 text-xl break-words">{d.title}</p> : (
         <>
-          <p className="data flex items-center justify-between gap-2 px-2.5 py-0.5 text-xs" style={{ background: d.color, color: inkOn(d.color) }}><span>{d.label}</span><span className="truncate">{d.meta}</span></p>
+          <p className="data flex items-center justify-between gap-2 px-2.5 py-0.5 text-xs" style={{ background: hue(d.color), color: inkOn(d.color) }}><span>{d.label}</span><span className="truncate">{d.meta}</span></p>
           <p className={cx("flex items-start gap-1.5 px-2.5 py-2 leading-tight font-semibold break-words", d.type === "goal" ? "text-[1.0625rem]" : "text-sm")}>
-            {d.done && <Check className="mt-px size-4 shrink-0 bg-yellow" strokeWidth={3} aria-label="Complete" />}<span className="line-clamp-2 min-w-0">{d.title}</span>
+            {d.done && <Check className="mt-px size-4 shrink-0 bg-accent" strokeWidth={3} aria-label="Complete" />}<span className="line-clamp-2 min-w-0">{d.title}</span>
           </p>
-          {d.percent !== null && <div className="hatch h-2 border-t-[1.5px] border-ink bg-white" aria-hidden><div className="h-full bg-red" style={{ width: `${d.percent}%` }} /></div>}
+          {d.percent !== null && <div className="hatch h-2 border-t-[1.5px] border-ink bg-field" aria-hidden><div className="h-full bg-mark" style={{ width: `${d.percent}%` }} /></div>}
         </>
       )}
       <Toggle count={d.children} collapsed={d.collapsed} onToggle={d.onToggle} title={d.title} />
@@ -64,7 +65,7 @@ export const ItemNodeView = memo(function ItemNodeView({ data: d, selected }: No
 
 export const YearNodeView = memo(function YearNodeView({ data, selected }: NodeProps<YearNode>) {
   return (
-    <div style={{ width: NODE_W + 10 }} className={cx("relative border-4 border-ink bg-red px-3 py-2 text-center text-white", selected && "outline-4 outline-offset-2 outline-yellow")}>
+    <div style={{ width: NODE_W + 10 }} className={cx("relative border-4 border-ink bg-main px-3 py-2 text-center text-white", selected && "outline-4 outline-offset-2 outline-accent")}>
       <Handles show={Boolean(data.onToggle)} />
       <p className="display text-7xl">2027</p>
       <p className="text-sm font-semibold">The year under construction</p>
@@ -88,7 +89,7 @@ export function LineEdgeView({ id, source, target, data, selected, interactionWi
     ? getSmoothStepPath({ sourceX: a.x + a.w / 2, sourceY: down ? a.y + a.h : a.y, sourcePosition: down ? Position.Bottom : Position.Top, targetX: b.x + b.w / 2, targetY: down ? b.y : b.y + b.h, targetPosition: down ? Position.Top : Position.Bottom, borderRadius: 0 })
     : getSmoothStepPath({ sourceX: dx > 0 ? a.x + a.w : a.x, sourceY: a.y + a.h / 2, sourcePosition: dx > 0 ? Position.Right : Position.Left, targetX: dx > 0 ? b.x : b.x + b.w, targetY: b.y + b.h / 2, targetPosition: dx > 0 ? Position.Left : Position.Right, borderRadius: 0 });
   return <BaseEdge id={id} path={path} interactionWidth={interactionWidth ?? 24}
-    style={{ stroke: selected ? "#171717" : data?.color, strokeWidth: selected ? 5 : data?.related ? 2 : 3, strokeDasharray: data?.related ? "7 6" : undefined, opacity: data?.dim ? 0.15 : 1 }} />;
+    style={{ stroke: selected ? "var(--ink)" : data && hue(data.color), strokeWidth: selected ? 5 : data?.related ? 2 : 3, strokeDasharray: data?.related ? "7 6" : undefined, opacity: data?.dim ? 0.15 : 1 }} />;
 }
 export const nodeTypes = { item: ItemNodeView, year: YearNodeView };
 export const edgeTypes = { line: LineEdgeView };

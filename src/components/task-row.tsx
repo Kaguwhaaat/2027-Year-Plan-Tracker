@@ -25,7 +25,7 @@ export function WorkRow({ type, item, showGoal, actions = true }: { type: "task"
         <p className={cx("font-semibold break-words", item.completed_on && "line-through decoration-2 opacity-70")}>{item.title}</p>
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
           {item.completed_on ? <span className="data text-muted">Done {relativeDay(item.completed_on, today).toLowerCase()}</span>
-            : due && <span className={cx("data", late ? "font-semibold text-red-deep" : "text-muted")}>{late ? "Due " : ""}{late ? relativeDay(due, today).toLowerCase() : relativeDay(due, today)}</span>}
+            : due && <span className={cx("data", late ? "font-semibold text-danger-ink" : "text-muted")}>{late ? "Due " : ""}{late ? relativeDay(due, today).toLowerCase() : relativeDay(due, today)}</span>}
           {item.priority === "high" && !item.completed_on && <Tag tone="ink">High priority</Tag>}
           {"kind" in item && item.kind === "project" && <Tag>Project</Tag>}
           {showGoal && goal && <Link href={`/goals/${goal.id}`} className="underline decoration-line decoration-2 underline-offset-2 hover:decoration-ink">{goal.title}</Link>}

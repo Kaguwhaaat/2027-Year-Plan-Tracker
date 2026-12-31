@@ -7,7 +7,8 @@ import { goalProgress, nextMilestone } from "@/lib/progress";
 import type { Goal } from "@/lib/types";
 import { useWorkspace } from "./app/workspace-provider";
 import { STATUS_LABEL } from "./forms/entity-forms";
-import { inkOn, ProgressReadout } from "./ui";
+import { hue, inkOn } from "@/lib/theme";
+import { ProgressReadout } from "./ui";
 
 export function GoalCard({ goal }: { goal: Goal }) {
   const { ws, today } = useWorkspace();
@@ -15,8 +16,8 @@ export function GoalCard({ goal }: { goal: Goal }) {
   const next = nextMilestone(ws, goal.id);
   const color = cat?.color ?? "#6B6355";
   return (
-    <article className="panel relative flex flex-col transition-colors has-[a:hover]:bg-white">
-      <p className="data flex justify-between gap-3 border-b-2 border-ink px-4 py-1.5" style={{ background: color, color: inkOn(color) }}>
+    <article className="panel relative flex flex-col transition-colors has-[a:hover]:bg-field">
+      <p className="data flex justify-between gap-3 border-b-2 border-ink px-4 py-1.5" style={{ background: hue(color), color: inkOn(color) }}>
         <span className="truncate">{cat?.name ?? "No category"}</span><span className="shrink-0">{STATUS_LABEL[goal.status]}</span>
       </p>
       <div className="flex flex-1 flex-col p-4">

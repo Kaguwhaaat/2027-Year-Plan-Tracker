@@ -28,9 +28,9 @@ export function ReflectionForm({ note, goalId = null, onDone }: { note?: Note; g
         <legend className="mb-1 text-sm font-semibold">Start from a question, or don&apos;t</legend>
         <div className="grid border-2 border-ink bg-panel">
           {["", ...questions].map((q, i) => (
-            <label key={q} className={cx("flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 font-medium has-focus-visible:outline-3 has-focus-visible:-outline-offset-4 has-focus-visible:outline-red", i > 0 && "border-t border-ink", prompt === q ? "bg-yellow" : "hover:bg-shade")}>
+            <label key={q} className={cx("flex min-h-11 cursor-pointer items-center gap-3 px-3 py-2 font-medium has-focus-visible:outline-3 has-focus-visible:-outline-offset-4 has-focus-visible:outline-mark", i > 0 && "border-t border-ink", prompt === q ? "bg-accent" : "hover:bg-shade")}>
               <input type="radio" name="prompt" value={q} checked={prompt === q} onChange={() => setPrompt(q)} className="sr-only" />
-              <span aria-hidden className="grid size-5 shrink-0 place-items-center border-2 border-ink bg-white text-xs leading-none font-bold">{prompt === q && "✓"}</span>
+              <span aria-hidden className="grid size-5 shrink-0 place-items-center border-2 border-ink bg-field text-xs leading-none font-bold">{prompt === q && "✓"}</span>
               {q || "Blank note"}
             </label>
           ))}
@@ -57,7 +57,7 @@ export function ReflectionEntry({ note, showGoal }: { note: Note; showGoal?: boo
         <p className="data text-muted">{day}</p>
         {note.prompt && <h4 className="mt-1 text-lg leading-snug font-bold">{note.prompt}</h4>}
         <p className="mt-1 max-w-prose break-words whitespace-pre-wrap">{note.body}</p>
-        {goal && <p className="mt-3 border-l-4 border-yellow pl-3"><Link href={`/goals/${goal.id}`} className="font-semibold break-words underline underline-offset-4">{goal.title}</Link></p>}
+        {goal && <p className="mt-3 border-l-4 border-accent pl-3"><Link href={`/goals/${goal.id}`} className="font-semibold break-words underline underline-offset-4">{goal.title}</Link></p>}
       </article>
       <div className="flex shrink-0 flex-col sm:flex-row sm:self-start">
         <IconButton label={`Edit entry from ${day}`} onClick={() => setOpen("edit")}><Pencil className="size-4" /></IconButton>

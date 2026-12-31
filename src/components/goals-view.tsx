@@ -89,7 +89,7 @@ function Timeline() {
         <div className="relative" style={{ minWidth: Math.max(640, months.length * 84) }}>
           <div className="data flex border-b-2 border-ink">{months.map((m) => <span key={m} className="border-ink px-2 py-1 not-last:border-r" style={{ width: `${(daysBetween(m, shiftMonth(m, 1)) / daysBetween(start, end)) * 100}%` }}>{fmt(m, m.slice(5, 7) === "01" || m === start ? "MMM yy" : "MMM")}</span>)}</div>
           <div className="relative">
-            <div className="absolute inset-y-0 z-10 w-0.5 bg-red" style={{ left: `${pct(today)}%` }}><span className="data absolute top-0 bg-red px-1 text-white">Today</span></div>
+            <div className="absolute inset-y-0 z-10 w-0.5 bg-main" style={{ left: `${pct(today)}%` }}><span className="data absolute top-0 bg-main px-1 text-white">Today</span></div>
             {rows.map(([id, goal]) => (
               <div key={id ?? "none"} className="border-b border-line pt-7 pb-2 last:border-0">
                 <p className="sticky left-0 inline-block px-3 text-sm font-semibold">{goal ? <Link className="hover:underline" href={`/goals/${goal.id}`}>{goal.title}</Link> : "No goal"}</p>
@@ -97,7 +97,7 @@ function Timeline() {
                   {dated.filter((m) => m.goal_id === id).map((m) => (
                     <button key={m.id} title={`${m.title}, ${fmt(at(m)!)}`} aria-label={`Edit ${m.title}, ${fmt(at(m)!)}${m.completed_on ? ", complete" : ""}`} onClick={() => c.edit({ type: "milestone", id: m.id })}
                       className="absolute top-1/2 z-20 grid size-9 -translate-1/2 place-items-center" style={{ left: `clamp(18px, ${pct(at(m)!)}%, calc(100% - 18px))` }}>
-                      <span className={cx("size-5 border-[3px] border-ink transition-transform hover:scale-125", m.kind === "milestone" && "rotate-45", m.completed_on ? "bg-yellow" : at(m)! < today ? "bg-red" : "bg-white")} />
+                      <span className={cx("size-5 border-[3px] border-ink transition-transform hover:scale-125", m.kind === "milestone" && "rotate-45", m.completed_on ? "bg-accent" : at(m)! < today ? "bg-danger" : "bg-field")} />
                     </button>
                   ))}
                 </div>
@@ -107,7 +107,7 @@ function Timeline() {
         </div>
       </div>
       <p className="mb-8 flex flex-wrap gap-x-6 gap-y-1 text-sm" aria-hidden>
-        {[["bg-white rotate-45", "Milestone"], ["bg-white", "Project"], ["bg-yellow rotate-45", "Completed"], ["bg-red rotate-45", "Overdue"]].map(([k, l]) => <span key={l} className="flex items-center gap-2"><span className={cx("size-3.5 border-2 border-ink", k)} />{l}</span>)}
+        {[["bg-field rotate-45", "Milestone"], ["bg-field", "Project"], ["bg-accent rotate-45", "Completed"], ["bg-danger rotate-45", "Overdue"]].map(([k, l]) => <span key={l} className="flex items-center gap-2"><span className={cx("size-3.5 border-2 border-ink", k)} />{l}</span>)}
       </p>
       <div className="grid gap-8 xl:grid-cols-2">{groups.map((g) => <Section key={g.title} title={g.title}><ul className="panel divide-y-2 divide-ink">{g.list.map((m) => <WorkRow key={m.id} type="milestone" item={m} showGoal />)}</ul></Section>)}</div>
     </>
@@ -139,8 +139,8 @@ function Tasks() {
           const due = ws.tasks.filter((t) => t.due_date === d);
           return (
             <div key={d} className={cx("min-h-20 min-w-0 border-r-2 border-b-2 border-ink p-1 sm:min-h-28", inMonth ? "bg-panel" : "hatch")}>
-              <span className={cx("data px-1", d === today && "bg-red text-white")}>{Number(d.slice(8))}</span>
-              {due.map((t) => <button key={t.id} onClick={() => c.edit({ type: "task", id: t.id })} title={t.title} className={cx("mt-1 block w-full truncate border-[1.5px] border-ink px-1 text-left text-xs font-medium sm:text-sm", t.completed_on ? "bg-yellow line-through" : d < today ? "bg-red text-white" : "bg-white hover:bg-shade")}>{t.title}</button>)}
+              <span className={cx("data px-1", d === today && "bg-main text-white")}>{Number(d.slice(8))}</span>
+              {due.map((t) => <button key={t.id} onClick={() => c.edit({ type: "task", id: t.id })} title={t.title} className={cx("mt-1 block w-full truncate border-[1.5px] border-ink px-1 text-left text-xs font-medium sm:text-sm", t.completed_on ? "bg-accent line-through" : d < today ? "bg-danger text-white" : "bg-field hover:bg-shade")}>{t.title}</button>)}
             </div>
           );
         }}</MonthGrid>

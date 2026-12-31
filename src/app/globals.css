@@ -1,50 +1,60 @@
 @import "tailwindcss";
+@import "./themes.css";
 
 @theme inline {
   --font-sans: var(--font-grotesk), system-ui, sans-serif;
   --font-display: var(--font-anton), Impact, sans-serif;
   --font-mono: var(--font-plex), ui-monospace, monospace;
 }
-@theme {
-  --color-red: #d52b26;
-  --color-red-deep: #a81d19; /* red text on cream: 6.1:1 */
-  --color-ink: #171717;
-  --color-paper: #f2ebdd;
-  --color-panel: #fbf7ee;
-  --color-shade: #e4dac6;
-  --color-line: #c9bda5;
-  --color-muted: #5d5548;
-  --color-yellow: #e9b83f;
+/* Roles, filled in by the scheme in themes.css. */
+@theme inline {
+  --color-main: var(--main);
+  --color-main-deep: var(--main-deep);
+  --color-accent: var(--accent);
+  --color-coal: var(--coal);
+  --color-chalk: var(--chalk);
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-panel: var(--panel);
+  --color-field: var(--field);
+  --color-shade: var(--shade);
+  --color-line: var(--line);
+  --color-muted: var(--muted);
+  --color-mark: var(--mark);
+  --color-mark-ink: var(--mark-ink);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
   --radius-none: 0;
 }
 
 @layer base {
-  * { border-color: var(--color-ink); }
-  html { background: var(--color-paper); color: var(--color-ink); scroll-padding-top: 5rem; }
+  * { border-color: var(--ink); }
+  html { background: var(--paper); color: var(--ink); scroll-padding-top: 5rem; }
   body { font-family: var(--font-sans); line-height: 1.5; }
   button, [role="button"], select, summary { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
-  :focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--color-yellow); }
-  .on-ink :focus-visible, .on-ink:focus-visible { outline-color: var(--color-yellow); box-shadow: none; }
-  ::selection { background: var(--color-yellow); color: var(--color-ink); }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 2px var(--accent), 0 0 0 7px var(--halo); }
+  .on-ink :focus-visible, .on-ink:focus-visible { outline-color: var(--accent); box-shadow: none; }
+  ::selection { background: var(--accent); color: var(--coal); }
   dialog::backdrop { background: rgb(23 23 23 / 0.6); }
 }
 
 @layer components {
   .display { font-family: var(--font-display); text-transform: uppercase; line-height: 1; letter-spacing: 0.005em; text-wrap: balance; }
   .data { font-family: var(--font-mono); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
-  .panel { border: 2px solid var(--color-ink); background: var(--color-panel); }
+  .panel { border: 2px solid var(--ink); background: var(--panel); }
   .input {
-    width: 100%; min-height: 2.75rem; border: 2px solid var(--color-ink); background: #fff; padding: 0.5rem 0.75rem;
-    &[aria-invalid="true"] { border-color: var(--color-red); }
+    width: 100%; min-height: 2.75rem; border: 2px solid var(--ink); background: var(--field); padding: 0.5rem 0.75rem;
+    &[aria-invalid="true"] { border-color: var(--danger); }
   }
   .blueprint {
     background-image:
-      linear-gradient(var(--color-shade) 1px, transparent 1px), linear-gradient(90deg, var(--color-shade) 1px, transparent 1px);
+      linear-gradient(var(--shade) 1px, transparent 1px), linear-gradient(90deg, var(--shade) 1px, transparent 1px);
     background-size: 28px 28px;
   }
+  .react-flow__attribution { background: var(--panel) !important; a { color: var(--muted) !important; } }
   /* Drafting hatch: the part that isn't built yet. */
-  .hatch { background-image: repeating-linear-gradient(135deg, var(--color-line) 0 1.5px, transparent 1.5px 7px); }
+  .hatch { background-image: repeating-linear-gradient(135deg, var(--line) 0 1.5px, transparent 1.5px 7px); }
 }
 
 @layer utilities {
@@ -61,7 +71,7 @@
 /* The report's poster parts. Movement comes in hard steps, like something cut and pasted; things land on the beat of its music. */
 @layer components {
   .checker { --cell: 24px; background: conic-gradient(currentColor 25%, transparent 0 50%, currentColor 0 75%, transparent 0) 0 0 / var(--cell) var(--cell); }
-  .facade { background-image: repeating-linear-gradient(rgb(23 23 23 / 0.85) 0 5px, transparent 5px 14px); background-size: 64% 100%; background-position: center 9px; background-repeat: no-repeat; }
+  .facade { background-image: repeating-linear-gradient(color-mix(in srgb, var(--coal) 85%, transparent) 0 5px, transparent 5px 14px); background-size: 64% 100%; background-position: center 9px; background-repeat: no-repeat; }
   .echo { -webkit-text-fill-color: transparent; -webkit-text-stroke: 2px currentColor; transform: translateY(var(--up)); animation: appear 0.01s backwards; }
   .grain {
     opacity: 0.13; mix-blend-mode: multiply; animation: grain 0.9s steps(1) infinite;
