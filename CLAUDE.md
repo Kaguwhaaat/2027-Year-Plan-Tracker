@@ -70,13 +70,14 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 
 - `tests/habits.test.ts`: schedules, streaks, pauses, timezones.
 - `tests/domain.test.ts`: progress, hierarchy, achievements.
+- `tests/forms.test.tsx`: forms stay locked until the page is ready, so passwords never reach the address.
 - `tests/database.test.ts`: the real migrations on embedded Postgres, including access between users.
 
 ## Status
 
 | Phase | State |
 | --- | --- |
-| 1 Foundation | Built. Needs a real Supabase project to test accounts and saving |
+| 1 Foundation | Built. Supabase is connected; sign-up, email links and saving still need a live test |
 | 2 Landing and dashboard | Built |
 | 3 Goals and Year Map | Built. Phones should open the map as a list |
 | 4 Habits and tracking | Built |
