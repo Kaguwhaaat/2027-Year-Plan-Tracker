@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Anton, IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 import "./globals.css";
 
@@ -13,7 +14,8 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#F2EBDD" };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  await connection(); // the security policy needs a new code in every page, so none can be built in advance
   return (
     <html lang="en" className={`${anton.variable} ${grotesk.variable} ${plex.variable}`}>
       <body>{children}</body>

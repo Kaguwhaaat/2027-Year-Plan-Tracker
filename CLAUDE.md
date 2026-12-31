@@ -67,6 +67,7 @@ Where this differs from the brief's suggested tables, and why:
 - `user_id` defaults to `auth.uid()` and is never sent by the app. Child rows reference `(user_id, parent_id)`, so records can't attach to someone else's.
 - The browser writes to Supabase directly, so server-side validation is done by database constraints, which can't be bypassed.
 - Requests that send email use `supabaseEmail()`, so their links work in any browser. They land on `/auth/confirm`, then `/auth/finish`. Everything else uses `supabase()`.
+- `src/proxy.ts` sends the content security policy from `src/lib/csp.ts`, with a new script code on every request, so every page renders on request (`connection()` in the root layout). Anything loaded from another address must be added there. Import Zod from `@/lib/zod`, never `zod`.
 - Only the project URL and publishable key are used. The service-role key must never reach the browser or the repository. `.env.example` holds blanks only.
 
 ## Testing
@@ -78,6 +79,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 - `tests/numbers.test.ts`: filters, date ranges, summaries that must add up, heatmap days, progress history, milestone timeline.
 - `tests/reflections.test.ts`: search, filters, grouping, form limits.
 - `tests/reports.test.ts`: periods, streaks inside a period, totals that must agree, story slides, reflections offered.
+- `tests/csp.test.ts`: the security policy.
 - `tests/forms.test.tsx`: forms stay locked until the page is ready, so passwords never reach the address.
 - `tests/email-links.test.ts`: email links don't depend on the browser that asked for them.
 - `tests/database.test.ts`: the real migrations on embedded Postgres, including access between users.
@@ -94,7 +96,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 | 6A Filters and The Numbers | Built |
 | 6B Reflections | Built |
 | 6C Monthly and yearly reports | Built |
-| 7 Polish and deployment | Partly built. Missing: tablet review, content security policy, live access check, GitHub and Vercel |
+| 7 Polish and deployment | Partly built. Missing: Vercel and an SMTP email service (both need the owner's accounts), and the owner's request for music, moving visuals and a more brutalist style in Reports (waiting for their reference image) |
 
 ### Decided by the owner for reports
 

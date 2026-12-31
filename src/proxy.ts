@@ -1,13 +1,25 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { contentSecurityPolicy } from "@/lib/csp";
 import { hasSupabase, safeNext, SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
 
 const PROTECTED = ["/overview", "/map", "/goals", "/tracker", "/analytics", "/reflections", "/reports", "/achievements", "/settings", "/onboarding"];
 const AUTH_ONLY = ["/login", "/signup"];
 
-/** Keeps the Supabase session fresh and turns away signed-out visitors before a protected page renders. */
+/** Sets the content security policy, keeps the Supabase session fresh and turns away signed-out visitors before a protected page renders. */
 export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  const policy = contentSecurityPolicy({
+    nonce: btoa(crypto.randomUUID()), supabaseUrl: SUPABASE_URL, dev: process.env.NODE_ENV === "development", https: request.nextUrl.protocol === "https:",
+  });
+  // Next.js reads the code from the request's copy of the policy and puts it on its own scripts.
+  const proceed = () => {
+    const headers = new Headers(request.headers);
+    headers.set("Content-Security-Policy", policy);
+    const r = NextResponse.next({ request: { headers } });
+    r.headers.set("Content-Security-Policy", policy);
+    return r;
+  };
+  let response = proceed();
   if (!hasSupabase) return response;
 
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -15,7 +27,7 @@ export async function proxy(request: NextRequest) {
       getAll: () => request.cookies.getAll(),
       setAll(list, headers) {
         list.forEach(({ name, value }) => request.cookies.set(name, value));
-        response = NextResponse.next({ request });
+        response = proceed();
         list.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
         Object.entries(headers ?? {}).forEach(([k, v]) => response.headers.set(k, v));
       },

@@ -27,9 +27,9 @@ export default function Landing() {
           <div className="blueprint absolute inset-0" aria-hidden />
           <div className="absolute inset-0 bg-red max-lg:hidden [clip-path:polygon(72%_0,100%_0,100%_100%,47%_100%)]" aria-hidden />
           <div className="absolute inset-0 bg-ink max-lg:hidden [clip-path:polygon(70.2%_0,71.2%_0,46.2%_100%,45.2%_100%)]" aria-hidden />
-          <div className="relative grid gap-10 px-5 pt-10 pb-12 sm:px-10 lg:min-h-[calc(100dvh-5rem)] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:pb-14">
+          <div className="relative grid grid-cols-[minmax(0,1fr)] gap-10 px-5 pt-10 pb-12 sm:px-10 lg:min-h-[calc(100dvh-5rem)] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:pb-14">
             <div className="self-center">
-              <h1 className="display text-[clamp(3rem,14.5vw,9rem)] leading-none whitespace-nowrap lg:text-[clamp(5rem,8.3vw,9.5rem)]">
+              <h1 className="display text-[clamp(3rem,14.5vw,9rem)] leading-none whitespace-nowrap sm:text-[12.3vw] lg:text-[clamp(5rem,8.3vw,9.5rem)]">
                 <span className="block">Your year.</span><span className="block sm:ml-[0.55em] lg:ml-0">Your blueprint.</span><span className="block sm:ml-[1.1em] lg:ml-0">Your build.</span>
               </h1>
               <p className="mt-7 max-w-[34ch] bg-paper text-xl font-medium">Turn your ambitions into a plan. Build consistency, track your progress and make 2027 a year of meaningful achievements.</p>

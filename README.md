@@ -29,11 +29,20 @@ Before real use, set up your own SMTP provider in Supabase. Its built-in email s
 
 ## Deploy
 
-1. Push this folder to a GitHub repository. CI runs lint, types, tests (in two timezones) and a build.
-2. Import the repository in Vercel and add the two variables from `.env.example`.
-3. Deploy, then add the live address to Supabase's redirect URLs.
+1. Push to GitHub. CI runs lint, types, tests (in two timezones) and a build.
+2. In Vercel, choose Add New > Project and import the repository. The default settings are right.
+3. Before deploying, open Environment Variables and add the two names from `.env.example`, with the values from your `.env.local`. Use the publishable key, never the secret one.
+4. Deploy, and copy the address Vercel gives you.
+5. In Supabase, open Authentication > URL Configuration. Set the Site URL to that address and add `https://YOUR-DOMAIN/auth/confirm**` to the redirect URLs. Keep the localhost one for development.
+6. On the live address, check that you can log in, that a change survives a reload, and that a password reset email opens the live site.
+
+After that, every push to `main` deploys itself. Vercel doesn't wait for CI, so check that CI passed.
 
 `NEXT_PUBLIC_` values are fixed at build time, so redeploy after changing them.
+
+### Security policy
+
+`src/lib/csp.ts` lists what a page may load and which addresses it may contact: this site and your Supabase project. A new outside service (fonts, images, analytics) stays blocked until it is added there.
 
 ## Checks
 
