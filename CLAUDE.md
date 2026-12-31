@@ -33,6 +33,9 @@ Next.js App Router, React, TypeScript, Tailwind 4, Supabase, React Flow, Rechart
 - The Numbers (`/analytics`) keeps its filters in the address. `src/lib/numbers.ts` reads them, narrows the plan and does every sum. Past progress is worked out against today's plan and its line starts at the first record; the page says so.
 - Reflections (`/reflections`) are rows in `notes`; the questions are `PROMPTS` in `src/lib/reflections.ts`. An entry stores the question it answered, so rewording one never changes past entries. Goal pages show the same entries through `ReflectionEntry`. Monthly reviews are separate (`reflections` table) and stay on The Numbers.
 - Reports (`/reports?period=2027-06` or `2027`) come from `buildReport` in `src/lib/reports.ts`, which reuses the sums in `numbers.ts`. `src/components/report/document.tsx` is the page and the PDF; `story.tsx` is the full-screen version, and a slide exists only when it has something to show. Every figure carries a `SourceTag`. Anything new on screen that isn't part of the report needs `print:hidden`.
+- The story's music is written in `src/lib/score.ts` and played by `src/components/report/music.ts` with Web Audio: no recordings, no downloads. The tune is the period's own activity. A slide lasts exactly four bars, so cuts land on the beat; change the tempo there and the slides follow. It starts only from the Play story button, and the mute choice is kept in this browser.
+- `src/lib/city.ts` turns the period into towers (a day each, or a week each for a year) whose heights add up to the report's total; `city.tsx` draws them, moving in the story and still on the page and PDF. `poster.tsx` holds the other marks. Any number on them is a real figure.
+- Story motion: hard steps, nothing that flashes the whole screen, looping things carry `.loop` so Pause stops them. With reduced motion the story opens still and silent. Text over a picture needs its own solid ground.
 - Phones open the Year Map as a list. Their choice is saved apart from bigger screens (`src/lib/map-view.ts`).
 - Moving a Year Map node changes its position only. Changing a parent always takes an explicit choice.
 - British spelling in the interface. Buttons say what they do.
@@ -79,6 +82,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 - `tests/numbers.test.ts`: filters, date ranges, summaries that must add up, heatmap days, progress history, milestone timeline.
 - `tests/reflections.test.ts`: search, filters, grouping, form limits.
 - `tests/reports.test.ts`: periods, streaks inside a period, totals that must agree, story slides, reflections offered.
+- `tests/story.test.ts`: the city adds up to the report, the tune, slide length.
 - `tests/csp.test.ts`: the security policy.
 - `tests/forms.test.tsx`: forms stay locked until the page is ready, so passwords never reach the address.
 - `tests/email-links.test.ts`: email links don't depend on the browser that asked for them.
@@ -96,7 +100,8 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 | 6A Filters and The Numbers | Built |
 | 6B Reflections | Built |
 | 6C Monthly and yearly reports | Built |
-| 7 Polish and deployment | Partly built. Missing: Vercel and an SMTP email service (both need the owner's accounts), and the owner's request for music, moving visuals and a more brutalist style in Reports (waiting for their reference image) |
+| 7 Polish and deployment | Partly built. Missing: Vercel and an SMTP email service (both need the owner's accounts) |
+| Reports redesign: music, moving visuals, brutalist style | Built from the owner's reference image |
 
 ### Decided by the owner for reports
 

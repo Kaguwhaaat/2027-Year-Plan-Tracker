@@ -41,7 +41,7 @@ export function Reports() {
   return (
     <>
       <div className="print:hidden">
-        <PageHeader title="Reports" intro="Look back at a month or the whole year. Play it as a story, or keep it as a PDF." />
+        <PageHeader title="Reports" intro="Look back at a month or the whole year. Play it as a story with its own music, or keep it as a PDF." />
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-4">
             <Switcher label="Report length" value={p.kind} onChange={(k) => show(k === "month" ? (p.key === today.slice(0, 4) ? today.slice(0, 7) : `${p.key}-01`) : years.includes(p.key.slice(0, 4)) ? p.key.slice(0, 4) : defaultYear(ws, today))} options={[{ value: "month", label: "Monthly" }, { value: "year", label: "Yearly" }]} />
@@ -69,7 +69,7 @@ export function Reports() {
       {p.state === "future" ? <Empty title={`${p.label} hasn't started`}>Its report opens on the first day and fills in as you go.</Empty>
         : r.empty ? <Empty title={`Nothing recorded in ${p.label}`} action={<ButtonLink href="/tracker">Open Daily Tracker</ButtonLink>}>Finish a task, tick off a habit or log some progress, and the report builds itself. You can also look at another month or year.</Empty>
           : <ReportDocument {...{ r, notes, today, days, name }} />}
-      {playing && has && <Story {...{ r, notes, today, days, name }} onClose={() => setPlaying(false)} onSave={() => { setPlaying(false); setTimeout(() => savePdf(file), 100); }} />}
+      {playing && has && <Story {...{ r, notes, days, name }} onClose={() => setPlaying(false)} onSave={() => { setPlaying(false); setTimeout(() => savePdf(file), 100); }} />}
     </>
   );
 }
