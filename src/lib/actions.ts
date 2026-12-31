@@ -168,7 +168,7 @@ export function deletionImpact(ws: Workspace, ref: NodeRef): string {
       ...n(ms.length, "milestone"),
       ...n(ws.tasks.filter((t) => t.goal_id === ref.id || (t.milestone_id && ms.includes(t.milestone_id))).length, "task"),
       ...n(ws.progress_logs.filter((l) => l.goal_id === ref.id).length, "progress entry").map((s) => s.replace("entrys", "entries")),
-      ...n(ws.notes.filter((l) => l.goal_id === ref.id).length, "note"),
+      ...n(ws.notes.filter((l) => l.goal_id === ref.id).length, "note or reflection").map((s) => s.replace("note or reflections", "notes and reflections")),
     ];
     kept = [...n(ws.goals.filter((g) => g.parent_goal_id === ref.id).length, "sub-goal"),
       ...n(ws.habits.filter((h) => h.goal_id === ref.id || (h.milestone_id && ms.includes(h.milestone_id))).length, "linked habit")];

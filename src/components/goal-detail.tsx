@@ -8,6 +8,7 @@ import { uid, updateGoal } from "@/lib/actions";
 import { addDays, daysBetween, fmt, relativeDay } from "@/lib/dates";
 import { categoryOf } from "@/lib/hierarchy";
 import { byLogOrder, goalHabits, goalProgress, goalTasks, num } from "@/lib/progress";
+import { newestFirst } from "@/lib/reflections";
 import type { Goal } from "@/lib/types";
 import { useWorkspace } from "./app/workspace-provider";
 import { TrendChart } from "./charts";
@@ -15,6 +16,7 @@ import { useComposer } from "./forms/composer";
 import { PRIORITIES, STATUS_LABEL } from "./forms/entity-forms";
 import { GoalCard } from "./goal-card";
 import { HabitRow } from "./habit-row";
+import { ReflectionEntry } from "./reflection-entry";
 import { WorkRow } from "./task-row";
 import { AreaField, Button, ButtonLink, Empty, Form, IconButton, inkOn, ProgressReadout, Section } from "./ui";
 
@@ -34,7 +36,7 @@ export function GoalDetail({ id }: { id: string }) {
   const habits = goalHabits(ws, id).filter((h) => h.status !== "archived");
   const subs = ws.goals.filter((g) => g.parent_goal_id === id);
   const logs = ws.progress_logs.filter((l) => l.goal_id === id).sort(byLogOrder).reverse();
-  const notes = ws.notes.filter((n) => n.goal_id === id).sort((a, b) => b.created_at.localeCompare(a.created_at));
+  const notes = ws.notes.filter((n) => n.goal_id === id).sort(newestFirst);
   const activity = ws.activity.filter((a) => a.goal_id === id).sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 12);
   const setStatus = (status: Goal["status"]) => commit(updateGoal(ws, id, { status }, today), { message: `Status set to ${STATUS_LABEL[status].toLowerCase()}`, undo: true });
   const left = goal.target_date && !goal.completed_on ? daysBetween(today, goal.target_date) : null;
@@ -91,15 +93,12 @@ export function GoalDetail({ id }: { id: string }) {
           ))}</ul>}
         </Section>
         {subs.length > 0 && <Section title="Sub-goals" className="xl:col-span-12"><div className="grid gap-5 md:grid-cols-2 2xl:grid-cols-3">{subs.map((g) => <GoalCard key={g.id} goal={g} />)}</div></Section>}
-        <Section title="Notes" className="xl:col-span-6">
+        <Section title="Notes and reflections" className="xl:col-span-6" action={<ButtonLink size="sm" variant="outline" href={`/reflections?goal=${id}`}>Start from a question</ButtonLink>}>
           <Form key={notes.length} schema={z.object({ body: z.string().trim().min(1, "Write something first").max(5000, "Keep this under 5,000 characters") })}
             onValid={(v) => commit([{ t: "insert", table: "notes", row: { id: uid(), goal_id: id, note_date: today, prompt: "", body: v.body, created_at: new Date().toISOString() } }])}>
             <AreaField label="New note" name="body" rows={3} /><Button type="submit" variant="ink" className="justify-self-start">Add note</Button>
           </Form>
-          <ul className="mt-4 grid gap-3">{notes.map((n) => (
-            <li key={n.id} className="panel flex gap-3 p-4"><div className="min-w-0 flex-1"><p className="break-words whitespace-pre-wrap">{n.body}</p><p className="data mt-1 text-muted">{relativeDay(n.note_date, today)}</p></div>
-              <IconButton label="Delete note" onClick={() => commit([{ t: "delete", table: "notes", id: n.id }], { message: "Note deleted" })}><Trash2 className="size-4" /></IconButton></li>
-          ))}</ul>
+          <ul className="mt-4 grid gap-3">{notes.map((n) => <ReflectionEntry key={n.id} note={n} />)}</ul>
         </Section>
         <Section title="Activity" className="xl:col-span-6">
           {activity.length ? <ul className="border-t-2 border-ink">{activity.map((a) => <li key={a.id} className="flex justify-between gap-4 border-b border-line py-2"><span>{a.title}</span><span className="data shrink-0 text-muted">{relativeDay(a.event_date, today)}</span></li>)}</ul> : <p>Nothing recorded yet.</p>}

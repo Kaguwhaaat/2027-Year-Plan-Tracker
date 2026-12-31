@@ -97,6 +97,33 @@ describe("row level security", () => {
   });
 });
 
+describe("reflections", () => {
+  const mine = id(90);
+  it("can be edited, moved to a goal, moved off it, and deleted by their owner", async () => {
+    await as(A, async () => {
+      await run({ t: "insert", table: "notes", row: { id: mine, goal_id: null, note_date: T, prompt: "", body: "First", created_at: `${T}T12:00:00Z` } });
+      await run({ t: "patch", table: "notes", id: mine, patch: { goal_id: G1, note_date: "2027-06-01", prompt: "What did I learn?", body: "Second" } });
+      expect((await db.query("select goal_id, note_date::text, prompt, body from public.notes where id = $1", [mine])).rows).toEqual([{ goal_id: G1, note_date: "2027-06-01", prompt: "What did I learn?", body: "Second" }]);
+      await run({ t: "patch", table: "notes", id: mine, patch: { goal_id: null } });
+    });
+  });
+  it("can't be read, changed or deleted by anyone else, or attached to another person's goal", async () => {
+    await as(B, async () => {
+      expect((await db.query("select id from public.notes")).rows).toEqual([]);
+      expect((await db.query("update public.notes set body = 'x' returning id")).rows).toEqual([]);
+      expect((await db.query("delete from public.notes returning id")).rows).toEqual([]);
+    });
+    await expect(as(B, () => db.query("insert into public.notes (goal_id, note_date, body) values ($1, $2, 'x')", [G1, T]))).rejects.toThrow(/foreign key/);
+    await as(A, async () => { expect((await db.query("delete from public.notes where id = $1 returning body", [mine])).rows).toEqual([{ body: "Second" }]); });
+  });
+  it("must have text, within the limits the form sets", async () => {
+    const add = (body: string, prompt = "") => as(A, () => db.query("insert into public.notes (note_date, body, prompt) values ($1, $2, $3)", [T, body, prompt]));
+    await expect(add("  ")).rejects.toThrow(/check constraint/);
+    await expect(add("x".repeat(5001))).rejects.toThrow(/check constraint/);
+    await expect(add("x", "q".repeat(201))).rejects.toThrow(/check constraint/);
+  });
+});
+
 describe("constraints", () => {
   const bad = (sql: string, p: unknown[] = []) => expect(as(A, () => db.query(sql, p))).rejects.toThrow();
   it("rejects loops, double parents and duplicate links", async () => {

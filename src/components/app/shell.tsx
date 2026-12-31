@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { CalendarCheck, ChartNoAxesColumn, Ellipsis, LayoutDashboard, LogOut, Network, Settings, Stamp, Target } from "lucide-react";
+import { CalendarCheck, ChartNoAxesColumn, Ellipsis, LayoutDashboard, LogOut, Network, NotebookPen, Settings, Stamp, Target } from "lucide-react";
 import { Logo } from "../logo";
 import { cx } from "../ui";
 import { LoadingScreen, useWorkspace } from "./workspace-provider";
@@ -15,6 +15,7 @@ const NAV = [
   { href: "/goals", label: "Goals", icon: Target },
   { href: "/tracker", label: "Daily Tracker", short: "Tracker", icon: CalendarCheck },
   { href: "/analytics", label: "Analytics", icon: ChartNoAxesColumn },
+  { href: "/reflections", label: "Reflections", icon: NotebookPen },
   { href: "/achievements", label: "Achievements", icon: Stamp },
   { href: "/settings", label: "Settings", icon: Settings },
 ];

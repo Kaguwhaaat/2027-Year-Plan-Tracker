@@ -31,6 +31,7 @@ Next.js App Router, React, TypeScript, Tailwind 4, Supabase, React Flow, Rechart
 - Goal percentage, habit consistency, task completion, time and milestones stay separate. Never blend them into one score. No data shows an empty state, not a zero.
 - Achievements are defined in `src/lib/achievements.ts`, measured only from recorded data, and never taken away. Every threshold is in `ACHIEVEMENT_RULES` at the top of that file; wording and progress follow it.
 - The Numbers (`/analytics`) keeps its filters in the address. `src/lib/numbers.ts` reads them, narrows the plan and does every sum. Past progress is worked out against today's plan and its line starts at the first record; the page says so.
+- Reflections (`/reflections`) are rows in `notes`; the questions are `PROMPTS` in `src/lib/reflections.ts`. An entry stores the question it answered, so rewording one never changes past entries. Goal pages show the same entries through `ReflectionEntry`. Monthly reviews are separate (`reflections` table) and stay on The Numbers.
 - Phones open the Year Map as a list. Their choice is saved apart from bigger screens (`src/lib/map-view.ts`).
 - Moving a Year Map node changes its position only. Changing a parent always takes an explicit choice.
 - British spelling in the interface. Buttons say what they do.
@@ -74,6 +75,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 - `tests/habits.test.ts`: schedules, streaks, pauses, timezones.
 - `tests/domain.test.ts`: progress, hierarchy, achievements and their thresholds, map view.
 - `tests/numbers.test.ts`: filters, date ranges, summaries that must add up, heatmap days, progress history, milestone timeline.
+- `tests/reflections.test.ts`: search, filters, grouping, form limits.
 - `tests/forms.test.tsx`: forms stay locked until the page is ready, so passwords never reach the address.
 - `tests/email-links.test.ts`: email links don't depend on the browser that asked for them.
 - `tests/database.test.ts`: the real migrations on embedded Postgres, including access between users.
@@ -88,13 +90,12 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 | 4 Habits and tracking | Built |
 | 5 Streaks and achievements | Built |
 | 6A Filters and The Numbers | Built |
-| 6B Reflections | Not started |
+| 6B Reflections | Built |
 | 6C Monthly and yearly reports | Not started |
 | 7 Polish and deployment | Partly built. Missing: tablet review, content security policy, live access check, GitHub and Vercel |
 
-### Decided by the owner for 6B and 6C
+### Decided by the owner for 6C
 
-- Reflections has its own menu item and page. Five optional prompts or a blank note, dated, linkable to a goal, with edit, delete, search and filter. Existing goal notes appear there.
 - Reports come monthly and yearly, open all year and labelled "So far" until the period ends. The experience is similar to Spotify Wrapped, in this design system.
 - "Save as PDF" is a working button: a print layout and the browser's own print window, with no dependency.
 - Each figure is marked Recorded or Calculated. The user picks which reflections to include; none by default.
