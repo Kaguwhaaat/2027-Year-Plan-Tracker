@@ -25,7 +25,7 @@ Open http://localhost:3000. With no Supabase keys the app runs in **browser-only
    - `https://YOUR-DOMAIN/auth/confirm**`
 5. Restart the dev server.
 
-Before real use, set up your own SMTP provider in Supabase; its built-in email is rate-limited. A plan made in browser-only mode is not moved to an account.
+Before real use, set up your own SMTP provider in Supabase. Its built-in email sends 2 messages an hour, and only to members of your Supabase organisation. A plan made in browser-only mode is not moved to an account.
 
 ## Deploy
 

@@ -62,6 +62,7 @@ Where this differs from the brief's suggested tables, and why:
 - Row Level Security on every table, with a test that fails if one is missed.
 - `user_id` defaults to `auth.uid()` and is never sent by the app. Child rows reference `(user_id, parent_id)`, so records can't attach to someone else's.
 - The browser writes to Supabase directly, so server-side validation is done by database constraints, which can't be bypassed.
+- Requests that send email use `supabaseEmail()`, so their links work in any browser. They land on `/auth/confirm`, then `/auth/finish`. Everything else uses `supabase()`.
 - Only the project URL and publishable key are used. The service-role key must never reach the browser or the repository. `.env.example` holds blanks only.
 
 ## Testing
@@ -71,6 +72,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 - `tests/habits.test.ts`: schedules, streaks, pauses, timezones.
 - `tests/domain.test.ts`: progress, hierarchy, achievements.
 - `tests/forms.test.tsx`: forms stay locked until the page is ready, so passwords never reach the address.
+- `tests/email-links.test.ts`: email links don't depend on the browser that asked for them.
 - `tests/database.test.ts`: the real migrations on embedded Postgres, including access between users.
 
 ## Status
