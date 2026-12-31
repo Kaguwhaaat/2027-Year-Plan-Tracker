@@ -34,6 +34,8 @@ export interface MapSettings {
   year?: { x: number; y: number };
   yearCollapsed?: boolean;
   view?: "canvas" | "list";
+  /** Phones keep their own choice, so it never changes the view on a bigger screen. */
+  phoneView?: "canvas" | "list";
   showGrid?: boolean;
 }
 

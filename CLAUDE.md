@@ -29,7 +29,8 @@ Next.js App Router, React, TypeScript, Tailwind 4, Supabase, React Flow, Rechart
 - Dates are `yyyy-MM-dd` strings in the user's own timezone. Never derive a day from a UTC timestamp or the server clock; use `today` from `useWorkspace()`.
 - Forms use a Zod schema from `src/lib/validation.ts` and the `Form` components in `ui.tsx`. Every limit in a schema has a matching database constraint.
 - Goal percentage, habit consistency, task completion, time and milestones stay separate. Never blend them into one score. No data shows an empty state, not a zero.
-- Achievements are defined in `src/lib/achievements.ts`, measured only from recorded data, and never taken away.
+- Achievements are defined in `src/lib/achievements.ts`, measured only from recorded data, and never taken away. Every threshold is in `ACHIEVEMENT_RULES` at the top of that file; wording and progress follow it.
+- Phones open the Year Map as a list. Their choice is saved apart from bigger screens (`src/lib/map-view.ts`).
 - Moving a Year Map node changes its position only. Changing a parent always takes an explicit choice.
 - British spelling in the interface. Buttons say what they do.
 - Add a dependency only when there is no reasonable way without one.
@@ -70,7 +71,7 @@ Where this differs from the brief's suggested tables, and why:
 Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before calling anything done, then use the feature in a browser at desktop and phone width.
 
 - `tests/habits.test.ts`: schedules, streaks, pauses, timezones.
-- `tests/domain.test.ts`: progress, hierarchy, achievements.
+- `tests/domain.test.ts`: progress, hierarchy, achievements and their thresholds, map view.
 - `tests/forms.test.tsx`: forms stay locked until the page is ready, so passwords never reach the address.
 - `tests/email-links.test.ts`: email links don't depend on the browser that asked for them.
 - `tests/database.test.ts`: the real migrations on embedded Postgres, including access between users.
@@ -81,8 +82,8 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 | --- | --- |
 | 1 Foundation | Built. Sign-up, saving and password reset confirmed live on Supabase by the owner |
 | 2 Landing and dashboard | Built |
-| 3 Goals and Year Map | Built. Phones should open the map as a list |
+| 3 Goals and Year Map | Built |
 | 4 Habits and tracking | Built |
-| 5 Streaks and achievements | Built. Some thresholds need moving into one adjustable place |
+| 5 Streaks and achievements | Built |
 | 6 Analytics and reports | Partly built. Missing: filters, heatmaps, category breakdown, milestone timeline, monthly and year overviews, reflections with prompts, year-end report with PDF |
 | 7 Polish and deployment | Partly built. Missing: tablet review, content security policy, live access check, GitHub and Vercel |
