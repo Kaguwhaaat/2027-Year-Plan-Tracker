@@ -57,3 +57,14 @@
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+.story-fill { animation: story-fill linear both; }
+@keyframes story-fill { from { transform: scaleX(0); } }
+
+/* Paper: the report alone, in its real colours. Navigation, buttons and messages are marked print:hidden. */
+@page { size: A4; margin: 12mm; }
+@media print {
+  html { background: #fff; font-size: 13px; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  dialog { display: none !important; }
+}
