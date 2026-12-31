@@ -6,10 +6,11 @@ import {
   type Connection, type NodeChangeset, type Viewport,
 } from "@xyflow/react";
 import { Grid3x3, Maximize, Plus, Search, WandSparkles, ZoomIn, ZoomOut } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { linkRelated, setParent } from "@/lib/actions";
 import { canLink, canParent, refOf, TABLE_OF, titleOf, type NodeRef, type TreeNode } from "@/lib/hierarchy";
 import { resolvePositions, type XY } from "@/lib/layout";
+import { chooseView, mapView, PHONE } from "@/lib/map-view";
 import type { Op } from "@/lib/ops";
 import type { MapSettings } from "@/lib/types";
 import { useWorkspace } from "../app/workspace-provider";
@@ -19,6 +20,13 @@ import { buildModel, parentTitle, type Filters, type MapModel } from "./model";
 import { edgeTypes, nodeTypes, type LineEdge, type MapNode } from "./nodes";
 import { SidePanel } from "./side-panel";
 import { TreeList } from "./tree-list";
+
+const watchPhone = (changed: () => void) => {
+  const q = window.matchMedia(PHONE);
+  q.addEventListener("change", changed);
+  return () => q.removeEventListener("change", changed);
+};
+const usePhone = () => useSyncExternalStore(watchPhone, () => window.matchMedia(PHONE).matches, () => false);
 
 export function YearMap() {
   return <ReactFlowProvider><Workspace /></ReactFlowProvider>;
@@ -33,7 +41,8 @@ function Workspace() {
   const [selected, setSelected] = useState<string | null>(null);
   const [pair, setPair] = useState<[string, string] | null>(null);
   const model = useMemo(() => buildModel(ws, today, filters), [ws, today, filters]);
-  const view = settings.view ?? "canvas";
+  const phone = usePhone();
+  const view = mapView(settings, phone);
 
   const wsRef = useRef(ws);
   useEffect(() => { wsRef.current = ws; }, [ws]);
@@ -55,7 +64,7 @@ function Workspace() {
     <div className="flex h-[calc(100dvh-7.6rem)] flex-col lg:h-dvh">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b-4 border-ink bg-paper px-4 py-3">
         <h1 className="display text-3xl sm:text-4xl">The Year Map</h1>
-        <Switcher label="Map view" value={view} onChange={(v) => saveSettings({ view: v })} options={[{ value: "canvas", label: "Canvas" }, { value: "list", label: "List" }]} />
+        <Switcher label="Map view" value={view} onChange={(v) => saveSettings(chooseView(v, phone))} options={[{ value: "canvas", label: "Canvas" }, { value: "list", label: "List" }]} />
         <form className="flex min-w-0 flex-1 flex-wrap gap-2 max-sm:basis-full" onSubmit={(e) => { e.preventDefault(); search(); }}>
           <label className="relative min-w-32 flex-1"><span className="sr-only">Search the map</span><Search className="absolute top-3 left-3 size-5 text-muted" aria-hidden />
             <input type="search" className="input pl-10!" placeholder="Search" value={filters.query} onChange={(e) => setFilters({ ...filters, query: e.target.value })} /></label>

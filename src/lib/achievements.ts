@@ -1,6 +1,21 @@
 import { addDays, daysBetween, fmt, weekStart } from "./dates";
 import { buildRuns, buildUnits, habitData, isScheduled } from "./habits";
-import type { AchievementUnlock, ISODate, Workspace } from "./types";
+import type { AchievementUnlock, Goal, ISODate, Milestone, Workspace } from "./types";
+
+/**
+ * Every number behind the six awards. Change one here and the rule, the progress bar and the wording all follow.
+ * Lowering a number can unlock an award from work already recorded. Raising one never takes an award away.
+ */
+export const ACHIEVEMENT_RULES = {
+  first_blueprint: { goals: 1 },
+  first_step: { milestones: 1 },
+  /** Fewer sessions than `minSessions` can't prove consistency, however far apart they are. */
+  consistency_builder: { days: 21, minSessions: 3 },
+  momentum: { weeks: 4, daysPerWeek: 3 },
+  project_finisher: { projects: 1 },
+  year_in_motion: { months: 6, daysPerMonth: 4 },
+};
+export type AchievementRules = typeof ACHIEVEMENT_RULES;
 
 /** Days with real recorded work: finished sessions, tasks, milestones, goals, or logged progress. */
 export function activityByDay(ws: Workspace): Map<ISODate, number> {
@@ -36,38 +51,45 @@ function plannedDays(ws: Workspace, today: ISODate): Set<ISODate> {
   return new Set([...days].filter((d) => d <= today));
 }
 
-export const ACHIEVEMENTS: AchievementDef[] = [
+const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const name = (n: number, one: string, many = `${one}s`) => (n === 1 ? one : many);
+/** The earliest `need` finished items are the evidence. */
+function finished(items: Milestone[], need: number, today: ISODate) {
+  const done = items.filter((x) => x.completed_on && x.completed_on <= today).sort((a, b) => a.completed_on!.localeCompare(b.completed_on!));
+  return { value: done.length, evidence: done.slice(0, need).map((x) => x.title).join(", ") };
+}
+
+export const buildAchievements = (r: AchievementRules): AchievementDef[] => [
   {
     key: "first_blueprint", name: "First Blueprint", description: "Your year has a plan on paper.",
-    requirement: "Connect a goal to a category on the Year Map.", target: 1, unit: "connected goal",
+    requirement: `Connect ${r.first_blueprint.goals === 1 ? "a goal" : `${r.first_blueprint.goals} goals`} to a category on the Year Map.`,
+    target: r.first_blueprint.goals, unit: name(r.first_blueprint.goals, "connected goal"),
     measure: (ws) => {
-      const g = ws.goals.find((x) => x.category_id);
-      const c = g && ws.categories.find((x) => x.id === g.category_id);
-      return { value: g ? 1 : 0, evidence: g ? `${g.title}, under ${c?.name}` : "" };
+      const goals = ws.goals.filter((x) => x.category_id);
+      const under = (g: Goal) => `${g.title}, under ${ws.categories.find((x) => x.id === g.category_id)?.name}`;
+      return { value: goals.length, evidence: goals.slice(0, r.first_blueprint.goals).map(under).join("; ") };
     },
   },
   {
     key: "first_step", name: "First Step", description: "The first piece is in place.",
-    requirement: "Complete your first milestone.", target: 1, unit: "milestone",
-    measure: (ws, today) => {
-      const m = ws.milestones.filter((x) => x.completed_on && x.completed_on <= today).sort((a, b) => a.completed_on!.localeCompare(b.completed_on!))[0];
-      return { value: m ? 1 : 0, evidence: m?.title ?? "" };
-    },
+    requirement: r.first_step.milestones === 1 ? "Complete your first milestone." : `Complete ${r.first_step.milestones} milestones.`,
+    target: r.first_step.milestones, unit: name(r.first_step.milestones, "milestone"),
+    measure: (ws, today) => finished(ws.milestones, r.first_step.milestones, today),
   },
   {
     key: "consistency_builder", name: "Consistency Builder", description: "One habit, kept exactly as planned.",
-    requirement: "Keep one habit on schedule for 21 days without a miss, over at least 3 sessions.", target: 21, unit: "days on schedule",
+    requirement: `Keep one habit on schedule for ${count(r.consistency_builder.days, "day")} without a miss, over at least ${count(r.consistency_builder.minSessions, "session")}.`,
+    target: r.consistency_builder.days, unit: `${name(r.consistency_builder.days, "day")} on schedule`,
     measure: (ws, today) => {
       let value = 0;
       let evidence = "";
       for (const h of ws.habits)
-        for (const r of buildRuns(buildUnits(habitData(ws, h), today)).runs) {
-          const span = daysBetween(r.start, r.end < today ? r.end : today) + 1;
-          // Fewer than three sessions can't prove consistency, however far apart they are.
-          const credit = r.length >= 3 ? span : Math.min(span, 20);
+        for (const run of buildRuns(buildUnits(habitData(ws, h), today)).runs) {
+          const span = daysBetween(run.start, run.end < today ? run.end : today) + 1;
+          const credit = run.length >= r.consistency_builder.minSessions ? span : Math.min(span, r.consistency_builder.days - 1);
           if (credit > value) {
             value = credit;
-            evidence = `${h.name}, ${fmt(r.start, "d MMM")} to ${fmt(r.end < today ? r.end : today, "d MMM yyyy")}`;
+            evidence = `${h.name}, ${fmt(run.start, "d MMM")} to ${fmt(run.end < today ? run.end : today, "d MMM yyyy")}`;
           }
         }
       return { value, evidence };
@@ -75,44 +97,45 @@ export const ACHIEVEMENTS: AchievementDef[] = [
   },
   {
     key: "momentum", name: "Momentum", description: "Steady work, week after week.",
-    requirement: "Complete planned work on at least 3 days a week, 4 weeks in a row.", target: 4, unit: "weeks in a row",
+    requirement: `Complete planned work on at least ${count(r.momentum.daysPerWeek, "day")} a week, ${count(r.momentum.weeks, "week")} in a row.`,
+    target: r.momentum.weeks, unit: `${name(r.momentum.weeks, "week")} in a row`,
     measure: (ws, today) => {
       const weeks = new Map<ISODate, number>();
       for (const d of plannedDays(ws, today)) weeks.set(weekStart(d), (weeks.get(weekStart(d)) ?? 0) + 1);
       let best = 0, run = 0, bestEnd = "", prev = "";
-      for (const w of [...weeks].filter(([, n]) => n >= 3).map(([w]) => w).sort()) {
+      for (const w of [...weeks].filter(([, n]) => n >= r.momentum.daysPerWeek).map(([w]) => w).sort()) {
         run = prev && addDays(prev, 7) === w ? run + 1 : 1;
         prev = w;
         if (run > best) { best = run; bestEnd = w; }
       }
-      return { value: best, evidence: best ? `${best} weeks, up to the week of ${fmt(bestEnd)}` : "" };
+      return { value: best, evidence: best ? `${count(best, "week")}, up to the week of ${fmt(bestEnd)}` : "" };
     },
   },
   {
     key: "project_finisher", name: "Project Finisher", description: "Built, checked and signed off.",
-    requirement: "Complete a project.", target: 1, unit: "project",
-    measure: (ws, today) => {
-      const p = ws.milestones.find((x) => x.kind === "project" && x.completed_on && x.completed_on <= today);
-      return { value: p ? 1 : 0, evidence: p?.title ?? "" };
-    },
+    requirement: `Complete ${r.project_finisher.projects === 1 ? "a project" : `${r.project_finisher.projects} projects`}.`,
+    target: r.project_finisher.projects, unit: name(r.project_finisher.projects, "project"),
+    measure: (ws, today) => finished(ws.milestones.filter((x) => x.kind === "project"), r.project_finisher.projects, today),
   },
   {
     key: "year_in_motion", name: "Year in Motion", description: "Work on site through the seasons.",
-    requirement: "Record activity on at least 4 days in each of 6 different months.", target: 6, unit: "active months",
+    requirement: `Record activity on at least ${count(r.year_in_motion.daysPerMonth, "day")} in each of ${count(r.year_in_motion.months, "different month")}.`,
+    target: r.year_in_motion.months, unit: name(r.year_in_motion.months, "active month"),
     measure: (ws, today) => {
       const months = new Map<string, number>();
       for (const d of activityByDay(ws).keys()) if (d <= today) months.set(d.slice(0, 7), (months.get(d.slice(0, 7)) ?? 0) + 1);
-      const active = [...months].filter(([, n]) => n >= 4).map(([m]) => m).sort();
+      const active = [...months].filter(([, n]) => n >= r.year_in_motion.daysPerMonth).map(([m]) => m).sort();
       return { value: active.length, evidence: active.map((m) => fmt(`${m}-01`, "MMM yyyy")).join(", ") };
     },
   },
 ];
+export const ACHIEVEMENTS = buildAchievements(ACHIEVEMENT_RULES);
 
 /** Awards the records justify that haven't been stamped yet. Existing awards are never taken away. */
-export function newUnlocks(ws: Workspace, today: ISODate): Omit<AchievementUnlock, "id">[] {
+export function newUnlocks(ws: Workspace, today: ISODate, awards = ACHIEVEMENTS): Omit<AchievementUnlock, "id">[] {
   const have = new Set(ws.achievement_unlocks.map((a) => a.key));
-  return ACHIEVEMENTS.filter((a) => !have.has(a.key)).flatMap((a) => {
+  return awards.filter((a) => !have.has(a.key)).flatMap((a) => {
     const m = a.measure(ws, today);
-    return m.value >= a.target ? [{ key: a.key, unlocked_on: today, evidence: m.evidence }] : [];
+    return m.value >= a.target ? [{ key: a.key, unlocked_on: today, evidence: m.evidence.slice(0, 1000) }] : [];
   });
 }

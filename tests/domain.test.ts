@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACHIEVEMENTS, newUnlocks } from "@/lib/achievements";
+import { ACHIEVEMENT_RULES, ACHIEVEMENTS, buildAchievements, newUnlocks } from "@/lib/achievements";
 import * as act from "@/lib/actions";
 import { addDays, range } from "@/lib/dates";
 import { canLink, canParent, categoryOf, parentOf, treeNodes, type NodeRef } from "@/lib/hierarchy";
@@ -7,6 +7,7 @@ import { nextBatch } from "@/lib/data/backend";
 import { sampleWorkspace } from "@/lib/sample";
 import { habitData, habitStats } from "@/lib/habits";
 import { resolvePositions } from "@/lib/layout";
+import { chooseView, mapView } from "@/lib/map-view";
 import { applyOps, emptyWorkspace, invertPatches, type Op } from "@/lib/ops";
 import { goalProgress } from "@/lib/progress";
 import type { Profile, ProgressType, Workspace } from "@/lib/types";
@@ -151,6 +152,60 @@ describe("achievements", () => {
     const ws = build(act.createMilestone({ title: "X", completed_on: "2027-12-01" }));
     expect(keys(ws)).toEqual([]);
     expect(ACHIEVEMENTS.find((a) => a.key === "year_in_motion")!.measure(ws, TODAY).value).toBe(0);
+  });
+});
+
+describe("award thresholds", () => {
+  const unlocked = (ws: Workspace, rules: Partial<typeof ACHIEVEMENT_RULES>) => newUnlocks(ws, TODAY, buildAchievements({ ...ACHIEVEMENT_RULES, ...rules })).map((u) => u.key);
+  const daily = (dates: string[], start: string) => {
+    const ws = build(act.createHabit({ id: "h", name: "H", start_date: start }, DAILY, start));
+    ws.habit_logs = dates.map((d) => ({ id: d, habit_id: "h", log_date: d, completed: true, value: null, note: "" }));
+    return ws;
+  };
+  it("keep the wording people already see", () => {
+    expect(ACHIEVEMENTS.map((a) => [a.requirement, a.target, a.unit])).toEqual([
+      ["Connect a goal to a category on the Year Map.", 1, "connected goal"],
+      ["Complete your first milestone.", 1, "milestone"],
+      ["Keep one habit on schedule for 21 days without a miss, over at least 3 sessions.", 21, "days on schedule"],
+      ["Complete planned work on at least 3 days a week, 4 weeks in a row.", 4, "weeks in a row"],
+      ["Complete a project.", 1, "project"],
+      ["Record activity on at least 4 days in each of 6 different months.", 6, "active months"],
+    ]);
+  });
+  it("move the rule and the wording together", () => {
+    const start = addDays(TODAY, -9);
+    const ws = daily(range(start, TODAY), start);
+    expect(unlocked(ws, {})).not.toContain("consistency_builder");
+    expect(unlocked(ws, { consistency_builder: { days: 10, minSessions: 3 } })).toContain("consistency_builder");
+    expect(unlocked(ws, { consistency_builder: { days: 10, minSessions: 11 } })).not.toContain("consistency_builder");
+    expect(unlocked(ws, { momentum: { weeks: 1, daysPerWeek: 7 } })).toContain("momentum");
+    expect(unlocked(ws, { momentum: { weeks: 2, daysPerWeek: 7 } })).not.toContain("momentum");
+    expect(unlocked(ws, { year_in_motion: { months: 1, daysPerMonth: 10 } })).toContain("year_in_motion");
+    expect(unlocked(ws, { year_in_motion: { months: 1, daysPerMonth: 11 } })).not.toContain("year_in_motion");
+    const a = buildAchievements({ ...ACHIEVEMENT_RULES, first_step: { milestones: 3 }, momentum: { weeks: 1, daysPerWeek: 1 } });
+    expect(a[1]).toMatchObject({ requirement: "Complete 3 milestones.", target: 3, unit: "milestones" });
+    expect(a[3].requirement).toBe("Complete planned work on at least 1 day a week, 1 week in a row.");
+  });
+  it("count past the first goal, milestone and project", () => {
+    const one = build(act.createCategory({ id: "c", name: "C" }), act.createGoal({ id: "g", title: "G", category_id: "c" }, TODAY),
+      act.createMilestone({ title: "Shed", kind: "project", completed_on: TODAY }));
+    const rules = { first_blueprint: { goals: 2 }, first_step: { milestones: 2 }, project_finisher: { projects: 2 } };
+    expect(unlocked(one, rules)).toEqual([]);
+    const two = applyOps(one, [...act.createGoal({ id: "g2", title: "G2", category_id: "c" }, TODAY), ...act.createMilestone({ title: "Desk", kind: "project", completed_on: TODAY })]);
+    expect(unlocked(two, rules)).toEqual(["first_blueprint", "first_step", "project_finisher"]);
+  });
+});
+
+describe("map view", () => {
+  it("opens as a list on phones, whatever was chosen on a computer", () => {
+    expect(mapView({}, true)).toBe("list");
+    expect(mapView({ view: "canvas" }, true)).toBe("list");
+    expect(mapView({}, false)).toBe("canvas");
+  });
+  it("remembers phones and bigger screens separately", () => {
+    const s = { view: "list" as const, ...chooseView("canvas", true) };
+    expect(mapView(s, true)).toBe("canvas");
+    expect(mapView(s, false)).toBe("list");
   });
 });
 
