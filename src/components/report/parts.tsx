@@ -35,27 +35,27 @@ export function BrickPile({ count, what, fill, animate, className }: { count: nu
 }
 
 /** Upright bars that carry their own values, so they read the same on screen, on paper and aloud. */
-export function Columns({ data, bar, label, className }: { data: { label: string; value: number | null }[]; bar: string; label: string; className?: string }) {
+export function Columns({ data, bar, label, className, tall }: { data: { label: string; value: number | null }[]; bar: string; label: string; className?: string; /** The story's version: concrete towers that go up one by one. */ tall?: boolean }) {
   const max = Math.max(1, ...data.map((d) => d.value ?? 0));
   return (
     <ol aria-label={label} className={cx("flex items-end gap-1 sm:gap-2", className)}>
       {data.map((d, i) => (
         <li key={i} className="flex h-full min-w-0 flex-1 flex-col justify-end text-center">
           <span className="data text-[0.6875rem] sm:text-[0.8125rem]">{d.value ?? <span className="sr-only">Not yet</span>}</span>
-          <span aria-hidden className={cx("mt-1 block border-b-2 border-current", d.value === null && "hatch")} style={{ height: d.value === null ? "12%" : `${(d.value / max) * 75}%`, background: d.value ? bar : undefined }} />
+          <span aria-hidden className={cx("mt-1 block origin-bottom border-b-2 border-current", d.value === null && "hatch", tall && Boolean(d.value) && "facade erect border-b-4")} style={{ animationDelay: tall ? `${i * 114}ms` : undefined, height: d.value === null ? "12%" : `${(d.value / max) * 75}%`, backgroundColor: d.value ? bar : undefined }} />
           <span className="data mt-1.5 text-[0.6875rem] whitespace-nowrap sm:text-[0.8125rem]">{d.label}</span>
         </li>
       ))}
     </ol>
   );
 }
-export function Bars({ rows, bar, unit }: { rows: { id: string; label: ReactNode; value: number; shown?: string }[]; bar: string; unit?: string }) {
+export function Bars({ rows, bar, unit, tall }: { tall?: boolean; rows: { id: string; label: ReactNode; value: number; shown?: string }[]; bar: string; unit?: string }) {
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
-    <ul className="grid gap-4">{rows.map((r) => (
+    <ul className="grid gap-4">{rows.map((r, i) => (
       <li key={r.id} className="break-inside-avoid">
-        <div className="flex items-baseline justify-between gap-4"><span className="min-w-0 font-semibold break-words">{r.label}</span><span className="data shrink-0">{r.shown ?? `${num(r.value)}${unit ? ` ${unit}` : ""}`}</span></div>
-        <div aria-hidden className="mt-1 h-4 border-b-2 border-current"><div className="h-full" style={{ width: `${(r.value / max) * 100}%`, background: bar }} /></div>
+        <div className="flex items-baseline justify-between gap-4"><span className={cx("min-w-0 break-words", tall ? "text-xl font-bold sm:text-2xl" : "font-semibold")}>{r.label}</span><span className="data shrink-0">{r.shown ?? `${num(r.value)}${unit ? ` ${unit}` : ""}`}</span></div>
+        <div aria-hidden className={cx("mt-1 border-current", tall ? "h-8 border-b-4" : "h-4 border-b-2")}><div className={cx("h-full", tall && "cut")} style={{ animationDelay: tall ? `${i * 227}ms` : undefined, width: `${(r.value / max) * 100}%`, background: bar }} /></div>
       </li>
     ))}</ul>
   );
