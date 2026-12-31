@@ -75,7 +75,9 @@ class LocalBackend implements Backend {
     const raw = localStorage.getItem(LOCAL_KEY);
     if (!raw) return null;
     const saved = JSON.parse(raw) as Workspace;
-    return { ...emptyWorkspace(saved.profile), ...saved };
+    const ws = { ...emptyWorkspace(saved.profile), ...saved };
+    // Plans saved before notes had their own date.
+    return { ...ws, notes: ws.notes.map((n) => ({ ...n, note_date: n.note_date ?? n.created_at.slice(0, 10), prompt: n.prompt ?? "" })) };
   }
   async write(ops: Op[]) {
     const ws = await this.load();

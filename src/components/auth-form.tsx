@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { AuthError } from "@supabase/supabase-js";
 import { LOCAL_KEY, startLocal } from "@/lib/data/backend";
 import { supabase } from "@/lib/data/supabase-browser";
+import { supabaseEmail } from "@/lib/data/supabase-email";
+import { readEmailLink } from "@/lib/email-link";
 import { hasSupabase, safeNext } from "@/lib/env";
 import { forgotSchema, loginSchema, nameSchema, resetSchema, signupSchema } from "@/lib/validation";
 import { Button, Form, TextField } from "./ui";
@@ -16,7 +18,8 @@ const REASON: Record<string, string> = {
     user_already_exists: "There's already an account with that email. Log in instead.",
     weak_password: "Choose a stronger password with at least 8 characters.",
     same_password: "Choose a password you haven't used here before.",
-    over_email_send_rate_limit: "Too many emails sent. Wait a few minutes, then try again.",
+    over_email_send_rate_limit: "No more emails can be sent right now. Try again in a minute. If that fails, the hourly limit is used up, so try again in an hour.",
+    email_address_not_authorized: "This site can't send email to that address yet. Its owner needs to set up an email service in Supabase.",
     over_request_rate_limit: "Too many attempts. Wait a few minutes, then try again.",
 };
 const explain = (e: AuthError) =>
@@ -65,7 +68,7 @@ export function LoginForm() {
   const q = useSearchParams();
   if (!hasSupabase) return <LocalStart />;
   return (
-    <Frame title="Log in" intro={q.get("error") === "link" ? <p role="alert" className="border-2 border-red bg-panel p-3">That email link has expired or was already used. Log in, or ask for a new one below.</p> : undefined}>
+    <Frame title="Log in" intro={q.get("error") === "link" ? <p role="alert" className="border-2 border-red bg-panel p-3">That email link has expired or was already used. If you were confirming your account, try logging in. If you were resetting your password, ask for a new link below.</p> : undefined}>
       <Form schema={loginSchema} onValid={async (v) => {
         const { error } = await supabase().auth.signInWithPassword(v);
         if (error) return explain(error);
@@ -88,11 +91,13 @@ export function SignupForm() {
   if (!hasSupabase) return <LocalStart />;
   return (
     <Frame title="Create your account">
-      {sent ? <Sent>Check {sent} for a confirmation link. It opens your new plan.</Sent> : (
+      {sent ? <Sent>Check {sent} for a confirmation link. It opens your new plan, on any device.</Sent> : (
         <Form schema={signupSchema} onValid={async ({ display_name, email, password }) => {
-          const { data, error } = await supabase().auth.signUp({ email, password, options: { data: { display_name }, emailRedirectTo: confirmUrl("/onboarding") } });
+          const { data, error } = await supabaseEmail().auth.signUp({ email, password, options: { data: { display_name }, emailRedirectTo: confirmUrl("/onboarding") } });
           if (error) return explain(error);
           if (!data.session) return setSent(email);
+          const { error: failed } = await supabase().auth.setSession(data.session);
+          if (failed) return explain(failed);
           router.replace("/onboarding");
           router.refresh();
         }}>
@@ -112,9 +117,9 @@ export function ForgotForm() {
   if (!hasSupabase) return <LocalStart />;
   return (
     <Frame title="Reset your password" intro={<p>Enter your email and we&apos;ll send a link to choose a new one.</p>}>
-      {sent ? <Sent>If {sent} has an account, a reset link is on its way. Open it in this browser.</Sent> : (
+      {sent ? <Sent>If {sent} has an account, a reset link is on its way. It works once, on any device.</Sent> : (
         <Form schema={forgotSchema} onValid={async ({ email }) => {
-          const { error } = await supabase().auth.resetPasswordForEmail(email, { redirectTo: confirmUrl("/reset-password") });
+          const { error } = await supabaseEmail().auth.resetPasswordForEmail(email, { redirectTo: confirmUrl("/reset-password") });
           if (error) return explain(error);
           setSent(email);
         }}>
@@ -125,6 +130,28 @@ export function ForgotForm() {
       <p className="mt-6"><Link className={linkClass} href="/login">Back to log in</Link></p>
     </Frame>
   );
+}
+
+/** Email links land here with the session after the #, which only the browser can read. */
+export function FinishLink() {
+  const router = useRouter();
+  const q = useSearchParams();
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    const link = readEmailLink(window.location.hash, q.get("next"));
+    // Take the session out of the address and the browser history before doing anything else.
+    window.history.replaceState(null, "", window.location.pathname);
+    const fail = () => router.replace("/login?error=link");
+    if (!hasSupabase || !link) return fail();
+    supabase().auth.setSession({ access_token: link.access_token, refresh_token: link.refresh_token }).then(({ error }) => {
+      if (error) return fail();
+      router.replace(link.next);
+      router.refresh();
+    }, fail);
+  }, [q, router]);
+  return <Frame title="Opening your link"><p role="status">This only takes a moment.</p></Frame>;
 }
 
 export function PasswordForm({ onDone }: { onDone: () => void }) {

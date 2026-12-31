@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { X } from "lucide-react";
 import {
-  createContext, useContext, useId, useLayoutEffect, useRef, useState,
+  createContext, useContext, useId, useLayoutEffect, useRef, useState, useSyncExternalStore,
   type ButtonHTMLAttributes, type ComponentProps, type FormEvent, type ReactNode,
 } from "react";
 import type { z } from "zod";
@@ -72,6 +72,10 @@ export function Confirm({ title, body, action, onConfirm, onClose }: { title: st
   );
 }
 
+const never = () => () => {};
+/** False in server-rendered HTML and until React has taken over the page. */
+const useReady = () => useSyncExternalStore(never, () => true, () => false);
+
 /* Forms: one schema per form, errors shown on the field they belong to. */
 const Errors = createContext<Record<string, string>>({});
 export function Form<S extends z.ZodType>({ schema, onValid, children, className }: {
@@ -79,6 +83,7 @@ export function Form<S extends z.ZodType>({ schema, onValid, children, className
 }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
+  const ready = useReady();
   const ref = useRef<HTMLFormElement>(null);
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -104,7 +109,9 @@ export function Form<S extends z.ZodType>({ schema, onValid, children, className
   };
   return (
     <div className="@container"><form
-      ref={ref} noValidate onSubmit={submit} aria-busy={busy} className={cx("grid gap-4", className)}
+      // Before React is ready the browser would submit the form itself. The fields stay locked until then, and
+      // "post" makes sure a password could never end up in the address bar.
+      ref={ref} method="post" noValidate onSubmit={submit} aria-busy={busy} className={cx("grid gap-4", className)}
       onInput={(e) => {
         const n = (e.target as HTMLInputElement).name;
         if (errors[n]) setErrors((all) => Object.fromEntries(Object.entries(all).filter(([k]) => k !== n)));
@@ -112,7 +119,7 @@ export function Form<S extends z.ZodType>({ schema, onValid, children, className
     >
       <Errors value={errors}>
         {errors.form && <p role="alert" className="border-2 border-red bg-panel px-3 py-2 font-medium text-red-deep">{errors.form}</p>}
-        <fieldset disabled={busy} className="contents">{children}</fieldset>
+        <fieldset disabled={busy || !ready} className="contents">{children}</fieldset>
       </Errors>
     </form></div>
   );

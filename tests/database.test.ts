@@ -1,14 +1,20 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
 import * as act from "@/lib/actions";
 import { applyOps, emptyWorkspace, type Op } from "@/lib/ops";
 import { TABLES, type Profile, type TableName, type Workspace } from "@/lib/types";
 
-/** Runs the real migration on real Postgres, with a stand-in for Supabase's auth schema and roles. */
+/** Runs the real migrations on real Postgres, with a stand-in for Supabase's auth schema and roles. */
 const A = "00000000-0000-4000-8000-00000000000a";
 const B = "00000000-0000-4000-8000-00000000000b";
 const db = new PGlite();
+const AUTH_STUB = `
+  create role anon; create role authenticated;
+  create schema auth; grant usage on schema auth to anon, authenticated;
+  create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
+  create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  grant usage on schema public to anon, authenticated;`;
 
 const as = async <T,>(user: string | null, fn: () => Promise<T>): Promise<T> => {
   await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${user ?? ""}', false); set role ${user ? "authenticated" : "anon"};`);
@@ -41,16 +47,13 @@ const ops: Op[] = [
   ...act.createTask({ id: TASK, title: "Buy shoes", milestone_id: MS }),
   ...act.createHabit({ id: HAB, name: "Run", start_date: T, goal_id: G1, reminder_time: "07:30" }, { frequency: "weekdays", weekdays: [1, 3], times_per_week: null, interval_days: null }, T),
   ...act.linkRelated({ type: "task", id: TASK }, { type: "habit", id: HAB }),
+  { t: "insert", table: "notes", row: { id: id(7), goal_id: G1, note_date: T, prompt: "", body: "On a goal", created_at: `${T}T12:00:00Z` } },
+  { t: "insert", table: "notes", row: { id: id(8), goal_id: null, note_date: T, prompt: "What went well this week?", body: "On its own", created_at: `${T}T12:00:00Z` } },
 ];
 
 beforeAll(async () => {
-  await db.exec(`
-    create role anon; create role authenticated;
-    create schema auth; grant usage on schema auth to anon, authenticated;
-    create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
-    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-    grant usage on schema public to anon, authenticated;`);
-  await db.exec(readFileSync("supabase/migrations/20270101000000_init.sql", "utf8"));
+  await db.exec(AUTH_STUB);
+  for (const f of readdirSync("supabase/migrations").sort()) await db.exec(readFileSync(`supabase/migrations/${f}`, "utf8"));
   await db.query("insert into auth.users values ($1, $2), ($3, '{}')", [A, { display_name: "Ana" }, B]);
   await as(A, async () => { for (const op of ops) await run(op); });
 });
@@ -106,6 +109,57 @@ describe("constraints", () => {
     await bad("insert into public.goals (title) values ('   ')");
     await bad("insert into public.progress_logs (goal_id, kind, log_date, amount) values ($1,'percentage','2027-01-01',101)", [G1]);
   });
+  it("enforces the form limits on the server too", async () => {
+    await bad("insert into public.goals (title, description) values ('x', repeat('a', 5001))");
+    await bad("insert into public.progress_logs (goal_id, kind, log_date, amount) values ($1,'time','2027-01-01',1441)", [G1]);
+    await bad("update public.habits set reminder_time = '29:00'");
+    await bad("update public.profiles set timezone = 'x; drop table'");
+    await bad("update public.profiles set map_settings = jsonb_build_object('x', repeat('a', 5000))");
+    await bad("insert into public.achievement_unlocks (key, unlocked_on) values ('Not A Key', '2027-01-01')");
+  });
+});
+
+describe("future integrations", () => {
+  const INT = id(20);
+  const add = "insert into public.integrations (id, user_id, provider, external_account_id) values ($1, $2, 'calendar', 'acct')";
+  it("only lets the server create connections and sync history", async () => {
+    await expect(as(A, () => db.query(add, [INT, A]))).rejects.toThrow(/permission denied/);
+    await db.query(add, [INT, A]); // as the server
+    await db.query("insert into public.integration_syncs (user_id, integration_id, status, finished_at) values ($1, $2, 'succeeded', now())", [A, INT]);
+    await expect(as(A, () => db.query("update public.integrations set status = 'connected'"))).rejects.toThrow(/permission denied/);
+    await expect(as(A, () => db.query("delete from public.integration_syncs"))).rejects.toThrow(/permission denied/);
+  });
+  it("hides them from everyone else", async () => {
+    await as(B, async () => {
+      expect((await db.query("select * from public.integrations")).rows).toEqual([]);
+      expect((await db.query("select * from public.integration_syncs")).rows).toEqual([]);
+      expect((await db.query("delete from public.integrations returning id")).rows).toEqual([]);
+    });
+  });
+  it("never imports a record twice, and keeps it after disconnecting", async () => {
+    const log = "insert into public.progress_logs (id, user_id, goal_id, kind, log_date, amount, integration_id, external_id) values ($1, $2, $3, 'time', '2027-01-01', 30, $4, 'run-1')";
+    await db.query(log, [id(21), A, G1, INT]);
+    await expect(db.query(log, [id(22), A, G1, INT])).rejects.toThrow(/duplicate key/);
+    await as(A, async () => {
+      await db.query("delete from public.integrations where id = $1", [INT]);
+      expect((await db.query("select amount::int, integration_id from public.progress_logs")).rows).toEqual([{ amount: 30, integration_id: null }]);
+      expect((await db.query("select * from public.integration_syncs")).rows).toEqual([]);
+      await db.query("delete from public.progress_logs where id = $1", [id(21)]);
+    });
+  });
+});
+
+it("dates existing notes in the owner's timezone when upgrading", async () => {
+  const old = new PGlite();
+  await old.exec(AUTH_STUB);
+  const [first, ...later] = readdirSync("supabase/migrations").sort().map((f) => readFileSync(`supabase/migrations/${f}`, "utf8"));
+  await old.exec(first);
+  await old.query("insert into auth.users values ($1, '{}')", [A]);
+  await old.query("update public.profiles set timezone = 'Asia/Manila'");
+  await old.query("insert into public.goals (id, user_id, title) values ($1, $2, 'x')", [G1, A]);
+  await old.query("insert into public.notes (user_id, goal_id, body, created_at) values ($1, $2, 'late', '2027-03-01T20:00:00Z')", [A, G1]);
+  for (const sql of later) await old.exec(sql);
+  expect((await old.query("select note_date::text, body from public.notes")).rows).toEqual([{ note_date: "2027-03-02", body: "late" }]);
 });
 
 it("deleting a goal leaves the database and the on-screen state identical", async () => {

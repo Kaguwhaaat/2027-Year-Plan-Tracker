@@ -136,9 +136,12 @@ export interface ProgressLog {
   note: string;
   created_at: string;
 }
+/** A private reflection. It can belong to a goal or stand alone, and may answer a prompt. */
 export interface Note {
   id: string;
-  goal_id: string;
+  goal_id: string | null;
+  note_date: ISODate;
+  prompt: string;
   body: string;
   created_at: string;
 }

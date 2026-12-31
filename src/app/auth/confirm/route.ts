@@ -20,6 +20,9 @@ export async function GET(request: NextRequest) {
   const code = q.get("code");
   const token_hash = q.get("token_hash");
   const type = q.get("type") as EmailOtpType | null;
+  // Links we send now carry the session after the #. The server never sees that part, but browsers keep it on a redirect.
+  if (!code && !token_hash && !q.has("error"))
+    return to(`/auth/finish?next=${encodeURIComponent(safeNext(q.get("next"), "/onboarding"))}`);
   const { error } = code
     ? await supabase.auth.exchangeCodeForSession(code)
     : token_hash && type

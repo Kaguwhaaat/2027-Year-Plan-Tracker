@@ -11,7 +11,7 @@ import { AreaField, Button, CheckBox, Empty, Form, ProgressReadout, SelectField,
 const base = { log_date: z.iso.date("Choose a date"), note: z.string().trim().max(500, "Keep this under 500 characters") };
 const n = z.string().trim().min(1, "Enter a number").pipe(z.coerce.number("Enter a number"));
 const SCHEMA = {
-  numeric: z.object({ ...base, amount: n.refine((v) => v !== 0, "Enter a number other than zero") }),
+  numeric: z.object({ ...base, amount: n.pipe(z.number().min(-1e9, "That number is too large").max(1e9, "That number is too large")).refine((v) => v !== 0, "Enter a number other than zero") }),
   percentage: z.object({ ...base, amount: n.pipe(z.number().min(0, "Enter 0 to 100").max(100, "Enter 0 to 100")) }),
   time: z.object({ ...base, amount: n.pipe(z.number().positive("Enter minutes above zero").max(1440, "A day only has 1,440 minutes")) }),
 };

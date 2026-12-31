@@ -69,6 +69,6 @@ export function sampleWorkspace(profile: Profile, today: ISODate): Workspace {
   event(4, "progress", "Logged +1 books on Read 12 books", books);
   event(3, "task_completed", "Completed task: Write the introduction", zine);
   event(2, "progress", "Logged 1.5 h on Study typography for 60 hours", course);
-  ws.notes = [{ id: id(), goal_id: zine, body: "Square format feels right. Try uncoated paper.", created_at: `${d(-6)}T12:00:00.000Z` }];
+  ws.notes = [{ id: id(), goal_id: zine, note_date: d(-6), prompt: "", body: "Square format feels right. Try uncoated paper.", created_at: `${d(-6)}T12:00:00.000Z` }];
   return ws;
 }

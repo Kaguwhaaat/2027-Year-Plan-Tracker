@@ -93,11 +93,11 @@ export function GoalDetail({ id }: { id: string }) {
         {subs.length > 0 && <Section title="Sub-goals" className="xl:col-span-12"><div className="grid gap-5 md:grid-cols-2 2xl:grid-cols-3">{subs.map((g) => <GoalCard key={g.id} goal={g} />)}</div></Section>}
         <Section title="Notes" className="xl:col-span-6">
           <Form key={notes.length} schema={z.object({ body: z.string().trim().min(1, "Write something first").max(5000, "Keep this under 5,000 characters") })}
-            onValid={(v) => commit([{ t: "insert", table: "notes", row: { id: uid(), goal_id: id, body: v.body, created_at: new Date().toISOString() } }])}>
+            onValid={(v) => commit([{ t: "insert", table: "notes", row: { id: uid(), goal_id: id, note_date: today, prompt: "", body: v.body, created_at: new Date().toISOString() } }])}>
             <AreaField label="New note" name="body" rows={3} /><Button type="submit" variant="ink" className="justify-self-start">Add note</Button>
           </Form>
           <ul className="mt-4 grid gap-3">{notes.map((n) => (
-            <li key={n.id} className="panel flex gap-3 p-4"><div className="min-w-0 flex-1"><p className="break-words whitespace-pre-wrap">{n.body}</p><p className="data mt-1 text-muted">{relativeDay(n.created_at.slice(0, 10), today)}</p></div>
+            <li key={n.id} className="panel flex gap-3 p-4"><div className="min-w-0 flex-1"><p className="break-words whitespace-pre-wrap">{n.body}</p><p className="data mt-1 text-muted">{relativeDay(n.note_date, today)}</p></div>
               <IconButton label="Delete note" onClick={() => commit([{ t: "delete", table: "notes", id: n.id }], { message: "Note deleted" })}><Trash2 className="size-4" /></IconButton></li>
           ))}</ul>
         </Section>
