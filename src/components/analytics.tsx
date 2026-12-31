@@ -98,6 +98,7 @@ export function Analytics() {
 
         <Part id="month" title="Monthly overview" note="Uses the month you pick here, not the date range." action={<MonthNav month={month} onChange={(m) => setMonth(m === thisMonth ? null : m)} today={today} />} how="The smaller figure is the month before. A weekly habit target counts in the month its week ends. Goals that moved compares each goal at the start and end of the month.">
           <MonthOverview ws={focus} goalsFrom={scoped} units={units} month={month} today={today} />
+          <p className="mt-6"><Link href={`/reports?period=${month.slice(0, 7)}`} className="font-semibold underline underline-offset-4">Open the {fmt(month, "MMMM")} report</Link></p>
           <div className="mt-8"><Review key={month} month={month} /></div>
         </Part>
 

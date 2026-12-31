@@ -175,7 +175,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           </Button>
         </div>
       )}
-      <div aria-live="polite" className="pointer-events-none fixed bottom-20 right-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2 lg:bottom-6 lg:right-6">
+      <div aria-live="polite" className="pointer-events-none fixed print:hidden bottom-20 right-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2 lg:bottom-6 lg:right-6">
         {toasts.map((t) => (
           <div key={t.id} className="rise pointer-events-auto flex items-center gap-3 border-2 border-ink bg-ink px-4 py-3 text-paper">
             {t.award && <Stamp id={t.award} unlocked className="size-16 shrink-0" />}

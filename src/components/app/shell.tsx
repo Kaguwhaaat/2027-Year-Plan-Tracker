@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { CalendarCheck, ChartNoAxesColumn, Ellipsis, LayoutDashboard, LogOut, Network, NotebookPen, Settings, Stamp, Target } from "lucide-react";
+import { BookOpen, CalendarCheck, ChartNoAxesColumn, Ellipsis, LayoutDashboard, LogOut, Network, NotebookPen, Settings, Stamp, Target } from "lucide-react";
 import { Logo } from "../logo";
 import { cx } from "../ui";
 import { LoadingScreen, useWorkspace } from "./workspace-provider";
@@ -16,6 +16,7 @@ const NAV = [
   { href: "/tracker", label: "Daily Tracker", short: "Tracker", icon: CalendarCheck },
   { href: "/analytics", label: "Analytics", icon: ChartNoAxesColumn },
   { href: "/reflections", label: "Reflections", icon: NotebookPen },
+  { href: "/reports", label: "Reports", icon: BookOpen },
   { href: "/achievements", label: "Achievements", icon: Stamp },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
@@ -33,9 +34,9 @@ export function Shell({ children }: { children: ReactNode }) {
   if (!ready) return <LoadingScreen />;
 
   return (
-    <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] print:block!">
       <a href="#main" className="sr-only z-50 bg-yellow p-3 font-semibold focus:not-sr-only focus:fixed">Skip to content</a>
-      <aside className="on-ink sticky top-0 hidden h-dvh flex-col bg-ink text-paper lg:flex">
+      <aside className="on-ink sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-ink text-paper lg:flex print:hidden!">
         <Logo href="/overview" className="p-5 pb-8" />
         <nav aria-label="Main">
           <ul>
@@ -56,10 +57,10 @@ export function Shell({ children }: { children: ReactNode }) {
           <button onClick={signOut} className="mt-3 flex min-h-10 items-center gap-2 font-medium hover:text-yellow"><LogOut className="size-4" />Log out</button>
         </div>
       </aside>
-      <header className="border-b-2 border-ink bg-ink px-4 py-2.5 text-paper lg:hidden"><Logo href="/overview" /></header>
-      <main id="main" tabIndex={-1} className={cx("min-w-0 outline-none", path === "/map" ? "" : "px-4 pt-7 pb-24 sm:px-8 lg:px-10 lg:pb-16")}>{children}</main>
+      <header className="border-b-2 border-ink bg-ink px-4 py-2.5 text-paper lg:hidden print:hidden"><Logo href="/overview" /></header>
+      <main id="main" tabIndex={-1} className={cx("min-w-0 outline-none", path === "/map" ? "" : "px-4 pt-7 pb-24 sm:px-8 lg:px-10 lg:pb-16 print:p-0!")}>{children}</main>
 
-      <nav aria-label="Main" className="on-ink fixed inset-x-0 bottom-0 z-40 bg-ink pb-[env(safe-area-inset-bottom)] text-paper lg:hidden">
+      <nav aria-label="Main" className="on-ink fixed inset-x-0 bottom-0 z-40 bg-ink pb-[env(safe-area-inset-bottom)] text-paper lg:hidden print:hidden">
         {more && (
           <ul className="border-b border-muted">
             {NAV.slice(4).map((n) => (

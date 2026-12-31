@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { hasSupabase, safeNext, SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
 
-const PROTECTED = ["/overview", "/map", "/goals", "/tracker", "/analytics", "/reflections", "/achievements", "/settings", "/onboarding"];
+const PROTECTED = ["/overview", "/map", "/goals", "/tracker", "/analytics", "/reflections", "/reports", "/achievements", "/settings", "/onboarding"];
 const AUTH_ONLY = ["/login", "/signup"];
 
 /** Keeps the Supabase session fresh and turns away signed-out visitors before a protected page renders. */
