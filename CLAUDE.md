@@ -79,7 +79,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 
 | Phase | State |
 | --- | --- |
-| 1 Foundation | Built. Supabase is connected; sign-up, email links and saving still need a live test |
+| 1 Foundation | Built. Sign-up, saving and password reset confirmed live on Supabase by the owner |
 | 2 Landing and dashboard | Built |
 | 3 Goals and Year Map | Built. Phones should open the map as a list |
 | 4 Habits and tracking | Built |
