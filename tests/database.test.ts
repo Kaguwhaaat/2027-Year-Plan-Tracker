@@ -1,0 +1,120 @@
+import { readFileSync } from "node:fs";
+import { PGlite } from "@electric-sql/pglite";
+import { beforeAll, describe, expect, it } from "vitest";
+import * as act from "@/lib/actions";
+import { applyOps, emptyWorkspace, type Op } from "@/lib/ops";
+import { TABLES, type Profile, type TableName, type Workspace } from "@/lib/types";
+
+/** Runs the real migration on real Postgres, with a stand-in for Supabase's auth schema and roles. */
+const A = "00000000-0000-4000-8000-00000000000a";
+const B = "00000000-0000-4000-8000-00000000000b";
+const db = new PGlite();
+
+const as = async <T,>(user: string | null, fn: () => Promise<T>): Promise<T> => {
+  await db.exec(`reset role; select set_config('request.jwt.claim.sub', '${user ?? ""}', false); set role ${user ? "authenticated" : "anon"};`);
+  try {
+    return await fn();
+  } finally {
+    await db.exec("reset role");
+  }
+};
+const run = async (op: Op) => {
+  if (op.t === "profile") return;
+  if (op.t === "delete") return db.query(`delete from public.${op.table} where id = $1`, [op.id]);
+  const row = (op.t === "insert" ? op.row : op.patch) as Record<string, unknown>;
+  const cols = Object.keys(row);
+  const vals = cols.map((c) => row[c]);
+  return op.t === "insert"
+    ? db.query(`insert into public.${op.table} (${cols.join(",")}) values (${cols.map((_, i) => `$${i + 1}`).join(",")})`, vals)
+    : db.query(`update public.${op.table} set ${cols.map((c, i) => `${c} = $${i + 1}`).join(",")} where id = $${cols.length + 1}`, [...vals, op.id]);
+};
+const count = async (t: TableName) => (await db.query<{ n: number }>(`select count(*)::int n from public.${t}`)).rows[0].n;
+
+const T = "2027-06-15";
+const id = (n: number) => `10000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const [CAT, G1, G2, MS, TASK, HAB] = [1, 2, 3, 4, 5, 6].map(id);
+const ops: Op[] = [
+  ...act.createCategory({ id: CAT, name: "Health" }),
+  ...act.createGoal({ id: G1, title: "Marathon", category_id: CAT, target_value: 42.2, start_date: T, target_date: T }, T),
+  ...act.createGoal({ id: G2, title: "10k", parent_goal_id: G1 }, T),
+  ...act.createMilestone({ id: MS, title: "Plan", goal_id: G1 }),
+  ...act.createTask({ id: TASK, title: "Buy shoes", milestone_id: MS }),
+  ...act.createHabit({ id: HAB, name: "Run", start_date: T, goal_id: G1, reminder_time: "07:30" }, { frequency: "weekdays", weekdays: [1, 3], times_per_week: null, interval_days: null }, T),
+  ...act.linkRelated({ type: "task", id: TASK }, { type: "habit", id: HAB }),
+];
+
+beforeAll(async () => {
+  await db.exec(`
+    create role anon; create role authenticated;
+    create schema auth; grant usage on schema auth to anon, authenticated;
+    create table auth.users (id uuid primary key, raw_user_meta_data jsonb);
+    create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+    grant usage on schema public to anon, authenticated;`);
+  await db.exec(readFileSync("supabase/migrations/20270101000000_init.sql", "utf8"));
+  await db.query("insert into auth.users values ($1, $2), ($3, '{}')", [A, { display_name: "Ana" }, B]);
+  await as(A, async () => { for (const op of ops) await run(op); });
+});
+
+describe("migration", () => {
+  it("accepts every row the app writes and creates profiles on sign-up", async () => {
+    await as(A, async () => {
+      expect(await count("goals")).toBe(2);
+      expect((await db.query("select display_name from public.profiles")).rows).toEqual([{ display_name: "Ana" }]);
+    });
+  });
+  it("returns every column the app's types expect", async () => {
+    await as(A, async () => {
+      for (const op of ops) if (op.t === "insert") {
+        const { fields } = await db.query(`select * from public.${op.table} limit 0`);
+        expect(fields.map((f) => f.name)).toEqual(expect.arrayContaining(Object.keys(op.row)));
+      }
+    });
+  });
+});
+
+describe("row level security", () => {
+  it("is on for every table", async () => {
+    const { rows } = await db.query<{ relname: string }>(
+      "select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity");
+    expect(rows).toEqual([]);
+  });
+  it("hides one user's rows from another", async () => {
+    await as(B, async () => {
+      for (const t of TABLES) expect(await count(t)).toBe(0);
+      expect((await db.query("update public.goals set title = 'x' returning id")).rows).toEqual([]);
+      expect((await db.query("delete from public.goals returning id")).rows).toEqual([]);
+    });
+  });
+  it("blocks anonymous access", async () => {
+    await expect(as(null, () => count("goals"))).rejects.toThrow(/permission denied/);
+  });
+  it("stops a user writing as someone else or attaching to their goals", async () => {
+    await expect(as(B, () => db.query("insert into public.goals (user_id, title) values ($1, 'x')", [A]))).rejects.toThrow(/row-level security/);
+    await expect(as(B, () => db.query("insert into public.tasks (title, goal_id) values ('x', $1)", [G1]))).rejects.toThrow(/foreign key/);
+  });
+});
+
+describe("constraints", () => {
+  const bad = (sql: string, p: unknown[] = []) => expect(as(A, () => db.query(sql, p))).rejects.toThrow();
+  it("rejects loops, double parents and duplicate links", async () => {
+    await bad("update public.goals set parent_goal_id = $1, category_id = null where id = $2", [G2, G1]);
+    await bad("update public.goals set category_id = $1 where id = $2", [CAT, G2]);
+    await bad("insert into public.map_links (source_type, source_id, target_type, target_id) values ('habit',$1,'task',$2)", [HAB, TASK]);
+  });
+  it("rejects invalid values", async () => {
+    await bad("insert into public.goals (title, start_date, target_date) values ('x','2027-02-01','2027-01-01')");
+    await bad("insert into public.goals (title) values ('   ')");
+    await bad("insert into public.progress_logs (goal_id, kind, log_date, amount) values ($1,'percentage','2027-01-01',101)", [G1]);
+  });
+});
+
+it("deleting a goal leaves the database and the on-screen state identical", async () => {
+  const del: Op[] = act.deleteEntity({ type: "goal", id: G1 });
+  const local = applyOps(applyOps(emptyWorkspace({ id: A } as Profile), ops), del) as Workspace;
+  await as(A, async () => {
+    for (const op of del) await run(op);
+    for (const t of TABLES) expect([t, await count(t)]).toEqual([t, local[t].length]);
+    expect((await db.query("select goal_id from public.habits")).rows).toEqual([{ goal_id: null }]);
+    expect((await db.query("select parent_goal_id from public.goals")).rows).toEqual([{ parent_goal_id: null }]);
+  });
+});

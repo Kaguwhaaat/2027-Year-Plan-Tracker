@@ -1,0 +1,50 @@
+"use client";
+
+import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+
+export interface Point { label: string; value: number | null }
+const tick = { fill: "#5d5548", fontSize: 12, fontFamily: "var(--font-plex)" };
+const tip = {
+  contentStyle: { background: "#171717", border: 0, borderRadius: 0, color: "#f2ebdd", padding: "6px 10px" },
+  itemStyle: { color: "#f2ebdd" }, labelStyle: { fontWeight: 600 }, isAnimationActive: false,
+};
+interface Props { data: Point[]; name: string; unit?: string; kind?: "bar" | "line"; max?: number; height?: number; step?: boolean }
+
+/** One measure over time. Every chart carries the same numbers as a table. */
+export function TrendChart({ data, name, unit = "", kind = "bar", max, height = 210, step }: Props) {
+  const axes = [
+    <CartesianGrid key="g" vertical={false} stroke="#e4dac6" />,
+    <XAxis key="x" dataKey="label" tick={tick} tickLine={false} axisLine={{ stroke: "#171717", strokeWidth: 2 }} minTickGap={18} />,
+    <YAxis key="y" tick={tick} tickLine={false} axisLine={false} width={42} allowDecimals={false} domain={[0, max ?? "auto"]} tickFormatter={(v) => `${v}${unit === "%" ? "%" : ""}`} />,
+  ];
+  const format = (v: unknown) => [`${v}${unit === "%" ? "%" : unit && ` ${unit}`}`, name] as [string, string];
+  const margin = { top: 8, right: 22, bottom: 0, left: 0 };
+  return (
+    <figure>
+      <div style={{ height }} aria-hidden>
+        <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 400, height }}>
+          {kind === "bar" ? (
+            <BarChart data={data} margin={margin} accessibilityLayer={false}>{axes}
+              <Tooltip {...tip} cursor={{ fill: "#e4dac6" }} formatter={format} />
+              <Bar dataKey="value" name={name} fill="#D52B26" maxBarSize={28} isAnimationActive={false} />
+            </BarChart>
+          ) : (
+            <LineChart data={data} margin={margin} accessibilityLayer={false}>{axes}
+              <Tooltip {...tip} cursor={{ stroke: "#171717" }} formatter={format} />
+              <Line dataKey="value" name={name} type={step ? "stepAfter" : "linear"} stroke="#D52B26" strokeWidth={2.5} dot={data.length < 16 ? { r: 4, fill: "#D52B26", strokeWidth: 0 } : false} activeDot={{ r: 6 }} connectNulls isAnimationActive={false} />
+            </LineChart>
+          )}
+        </ResponsiveContainer>
+      </div>
+      <figcaption>
+        <details className="mt-2">
+          <summary className="inline-block text-sm font-medium underline underline-offset-4">Show as table</summary>
+          <table className="data mt-2 w-full border-t-2 border-ink">
+            <caption className="sr-only">{name}</caption>
+            <tbody>{data.map((d, i) => <tr key={i} className="border-b border-line"><th scope="row" className="py-1 text-left font-normal">{d.label}</th><td className="text-right">{d.value === null ? "No data" : `${d.value}${unit === "%" ? "%" : unit && ` ${unit}`}`}</td></tr>)}</tbody>
+          </table>
+        </details>
+      </figcaption>
+    </figure>
+  );
+}
