@@ -48,3 +48,10 @@ export const signupSchema = z.object({ display_name: z.string().trim().min(1, "E
 export const forgotSchema = z.object({ email });
 export const resetSchema = z.object({ password, confirm: z.string() }).refine((v) => v.password === v.confirm, { path: ["confirm"], message: "The two passwords don't match" });
 export const nameSchema = z.object({ display_name: z.string().trim().min(1, "Enter your name").max(80, "Keep this under 80 characters") });
+/** `latest` is the user's own today. It isn't a database rule, because the database doesn't know their day. */
+export const reflectionSchema = (latest: string) => z.object({
+  prompt: z.string().max(200).default(""),
+  goal_id: z.string().transform((v) => v || null),
+  note_date: z.iso.date("Choose a date").refine((d) => d <= latest, "Choose today or an earlier date"),
+  body: z.string().trim().min(1, "Write something first").max(5000, "Keep this under 5,000 characters"),
+});
