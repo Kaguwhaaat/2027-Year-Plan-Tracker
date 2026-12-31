@@ -6,7 +6,7 @@ import {
   createContext, useContext, useId, useLayoutEffect, useRef, useState, useSyncExternalStore,
   type ButtonHTMLAttributes, type ComponentProps, type FormEvent, type ReactNode,
 } from "react";
-import type { z } from "zod";
+import type { z } from "@/lib/zod";
 import type { Progress } from "@/lib/progress";
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");

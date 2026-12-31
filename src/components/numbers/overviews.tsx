@@ -100,7 +100,7 @@ export function MonthOverview({ ws, goalsFrom, units, month, today }: { ws: Work
       </dl>
       <div>
         <h3 className="mb-2 text-lg font-bold">Goals that moved</h3>
-        {moved.length ? <ul className="border-t-2 border-ink">{moved.map(({ g, a, b }) => <li key={g.id} className="flex justify-between gap-4 border-b border-line py-2"><Link href={`/goals/${g.id}`} className="min-w-0 font-semibold hover:underline">{g.title}</Link><span className="data shrink-0 pt-0.5">{a === null ? "Started" : `${a}%`} to {b}%{g.progress_type === "habits" && " consistent"}</span></li>)}</ul>
+        {moved.length ? <ul className="border-t-2 border-ink">{moved.map(({ g, a, b }) => <li key={g.id} className="flex justify-between gap-4 border-b border-line py-2"><Link href={`/goals/${g.id}`} className="min-w-0 py-0.5 font-semibold hover:underline">{g.title}</Link><span className="data shrink-0 pt-0.5">{a === null ? "Started" : `${a}%`} to {b}%{g.progress_type === "habits" && " consistent"}</span></li>)}</ul>
           : <p>No goal&apos;s percentage changed this month.</p>}
       </div>
     </div>

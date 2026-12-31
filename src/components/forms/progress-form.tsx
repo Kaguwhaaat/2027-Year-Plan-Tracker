@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { logProgress, setDone } from "@/lib/actions";
 import { goalProgress, goalTasks, isOpenGoal } from "@/lib/progress";
 import type { Goal } from "@/lib/types";

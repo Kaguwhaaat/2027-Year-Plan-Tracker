@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { backend, LOCAL_KEY } from "@/lib/data/backend";
 import type { Op } from "@/lib/ops";
 import { PROGRESS_LABEL } from "@/lib/progress";

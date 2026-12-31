@@ -63,9 +63,9 @@ function Workspace() {
   return (
     <div className="flex h-[calc(100dvh-7.6rem)] flex-col lg:h-dvh">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b-4 border-ink bg-paper px-4 py-3">
-        <h1 className="display text-3xl sm:text-4xl">The Year Map</h1>
+        <h1 className="display mr-auto text-3xl sm:text-4xl 2xl:mr-0">The Year Map</h1>
         <Switcher label="Map view" value={view} onChange={(v) => saveSettings(chooseView(v, phone))} options={[{ value: "canvas", label: "Canvas" }, { value: "list", label: "List" }]} />
-        <form className="flex min-w-0 flex-1 flex-wrap gap-2 max-sm:basis-full" onSubmit={(e) => { e.preventDefault(); search(); }}>
+        <form className="flex min-w-0 flex-1 flex-wrap gap-2 max-2xl:order-last max-2xl:basis-full" onSubmit={(e) => { e.preventDefault(); search(); }}>
           <label className="relative min-w-32 flex-1"><span className="sr-only">Search the map</span><Search className="absolute top-3 left-3 size-5 text-muted" aria-hidden />
             <input type="search" className="input pl-10!" placeholder="Search" value={filters.query} onChange={(e) => setFilters({ ...filters, query: e.target.value })} /></label>
           <label><span className="sr-only">Category</span><select className="input max-w-44" value={filters.category} onChange={(e) => setFilters({ ...filters, category: e.target.value })}>

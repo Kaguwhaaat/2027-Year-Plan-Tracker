@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Archive, Pencil, Plus, Trash2 } from "lucide-react";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { uid, updateGoal } from "@/lib/actions";
 import { addDays, daysBetween, fmt, relativeDay } from "@/lib/dates";
 import { categoryOf } from "@/lib/hierarchy";
@@ -43,7 +43,7 @@ export function GoalDetail({ id }: { id: string }) {
 
   return (
     <>
-      <nav aria-label="Breadcrumb" className="mb-4"><Link href="/goals" className="underline underline-offset-4">Goals</Link>{parent && <> / <Link href={`/goals/${parent.id}`} className="underline underline-offset-4">{parent.title}</Link></>}</nav>
+      <nav aria-label="Breadcrumb" className="mb-4"><Link href="/goals" className="inline-block py-1 underline underline-offset-4">Goals</Link>{parent && <> / <Link href={`/goals/${parent.id}`} className="inline-block py-1 underline underline-offset-4">{parent.title}</Link></>}</nav>
       <header className="mb-8 border-b-4 border-ink pb-6">
         {cat && <p className="data mb-3 inline-block border-2 border-ink px-2 py-0.5" style={{ background: cat.color, color: inkOn(cat.color) }}>{cat.name}</p>}
         <h1 className="display max-w-5xl text-5xl break-words sm:text-6xl xl:text-7xl">{goal.title}</h1>
