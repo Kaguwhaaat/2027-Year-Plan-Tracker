@@ -1,87 +1,180 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useMemo, useState, type ReactNode } from "react";
 import { z } from "zod";
 import { activityByDay } from "@/lib/achievements";
 import { uid } from "@/lib/actions";
-import { weekdayPattern, weeklyActivity, weeklyConsistency, weeklyHours } from "@/lib/analytics";
-import { addDays, fmt } from "@/lib/dates";
+import { fmt } from "@/lib/dates";
 import { describeSchedule, habitData, habitStats, scheduleOn } from "@/lib/habits";
+import { categoryOf } from "@/lib/hierarchy";
+import {
+  categoryBreakdown, firstRecord, milestoneTimeline, NO_FILTERS, onlyHabit, periodStats, progressHistory, readFilters, resolveRange, scopeTo, tidyFilters, unitMap, weekdayTotals, weeklyNumbers, writeFilters,
+  type NumberFilters, type UnitMap,
+} from "@/lib/numbers";
 import { goalProgress, isOpenGoal, PROGRESS_LABEL } from "@/lib/progress";
-import { PLAN_YEAR, type ISODate } from "@/lib/types";
+import type { Goal, ISODate, Workspace } from "@/lib/types";
 import { useWorkspace } from "./app/workspace-provider";
 import { TrendChart } from "./charts";
 import { STATUS_LABEL } from "./forms/entity-forms";
 import { MonthNav } from "./month-grid";
-import { AreaField, Button, ButtonLink, Empty, Form, PageHeader, ProgressBar, Section, Switcher } from "./ui";
+import { Filters } from "./numbers/filters";
+import { Heatmap, HeatLegend } from "./numbers/heatmap";
+import { Categories, Milestones, MonthOverview, YearOverview } from "./numbers/overviews";
+import { AreaField, Button, ButtonLink, cx, Empty, Form, PageHeader, ProgressBar, Section } from "./ui";
 
-type Range = "4" | "12" | "26" | "year";
+const PARTS = [["week", "By week"], ["goals", "Goals"], ["habits", "Habits"], ["categories", "Categories"], ["milestones", "Milestones"], ["month", "Month"], ["year", "Year"]] as const;
+
 export function Analytics() {
   const { ws, today } = useWorkspace();
-  const [r, setR] = useState<Range>("12");
-  const jan1 = `${PLAN_YEAR}-01-01`;
-  const from = r === "year" ? jan1 : addDays(today, -7 * Number(r) + 1);
-  const days = activityByDay(ws);
-  const activity = weeklyActivity(ws, from, today);
-  const total = activity.reduce((n, d) => n + d.value, 0);
-  const activeDays = [...days.keys()].filter((d) => d >= from && d <= today).length;
-  const busiest = [...activity].sort((a, b) => b.value - a.value)[0];
-  const open = ws.goals.filter(isOpenGoal);
-  const measured = open.map((g) => ({ g, p: goalProgress(ws, g, today) })).sort((a, b) => (b.p.percent ?? -1) - (a.p.percent ?? -1));
-  const habits = ws.habits.filter((h) => h.status !== "archived");
-  const hasTime = ws.progress_logs.some((l) => l.kind === "time");
+  const path = usePathname();
+  const query = useSearchParams().toString();
+  const f = useMemo(() => tidyFilters(ws, readFilters(new URLSearchParams(query))), [ws, query]);
+  // Filters live in the address, so a reload or a bookmark keeps them. No server round trip is needed.
+  const setFilters = (next: NumberFilters) => { const q = writeFilters(next); window.history.replaceState(null, "", q ? `${path}?${q}` : path); };
+  const span = useMemo(() => resolveRange(f, today), [f, today]);
+  const { from, to } = span;
+  const [pickedMonth, setMonth] = useState<ISODate | null>(null); // null follows today, even past midnight
+  const thisMonth = `${today.slice(0, 7)}-01`;
+  const month = pickedMonth ?? thisMonth;
+
+  const units = useMemo(() => unitMap(ws, today), [ws, today]);
+  const scoped = useMemo(() => scopeTo(ws, f), [ws, f]);
+  const focus = useMemo(() => onlyHabit(scoped, f.habit), [scoped, f.habit]);
+  const days = useMemo(() => activityByDay(focus), [focus]);
+  const total = useMemo(() => periodStats(focus, units, from, to, today), [focus, units, from, to, today]);
+  const weeks = useMemo(() => weeklyNumbers(focus, units, from, to, today), [focus, units, from, to, today]);
+  const categories = useMemo(() => categoryBreakdown(ws, f, units, from, to, today), [ws, f, units, from, to, today]);
+  const habits = useMemo(() => focus.habits.filter((h) => h.status !== "archived" || h.id === f.habit).map((h) => habitData(ws, h)), [ws, focus, f.habit]);
+  const series = (k: "things" | "consistency" | "hours") => weeks.map((w) => ({ label: w.label, value: w[k] }));
+  const clear = <Button variant="outline" onClick={() => setFilters(NO_FILTERS)}>Clear filters</Button>;
+  const noHabit = f.habit ? "The habit filter doesn't apply here." : undefined;
 
   return (
     <>
-      <PageHeader title="Analytics" />
-      {!days.size ? <Empty title="Nothing to chart yet" action={<ButtonLink href="/tracker">Open Daily Tracker</ButtonLink>}>Finish a task, tick off a habit or log some progress. The charts here are drawn only from what you record.</Empty> : (
-        <div className="grid gap-x-10 gap-y-12 xl:grid-cols-2">
-          <div className="flex flex-wrap items-center justify-between gap-6 xl:col-span-2">
-            <Switcher label="Time range" value={r} onChange={setR} options={[{ value: "4", label: "4 weeks" }, { value: "12", label: "12 weeks" }, { value: "26", label: "26 weeks" }, ...(today >= jan1 ? [{ value: "year" as const, label: `${PLAN_YEAR}` }] : [])]} />
-            <p className="text-lg"><strong>{total}</strong> things done on <strong>{activeDays}</strong> {activeDays === 1 ? "day" : "days"}{busiest?.value ? <>. Busiest week began <strong>{busiest.label}</strong>.</> : "."}</p>
-          </div>
-          <Chart title="Things done each week"><TrendChart data={activity} name="Things done" /></Chart>
-          <Chart title="Habit consistency each week">{habits.length ? <TrendChart kind="line" unit="%" max={100} data={weeklyConsistency(ws, from, today)} name="Consistency" /> : <p>Add a habit to see this.</p>}</Chart>
-          <Chart title="When you get things done"><TrendChart data={weekdayPattern(ws, from, today)} name="Things done" /></Chart>
-          {hasTime ? <Chart title="Hours logged each week"><TrendChart data={weeklyHours(ws, from, today)} name="Time logged" unit="h" /></Chart> : <div className="hidden xl:block" />}
-        </div>
-      )}
-      <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-12">
-        {ws.goals.length > 0 && <Section title="Goal progress">
-          <p className="mb-4 max-w-prose">Each goal uses its own yardstick, so these figures aren&apos;t comparable with one another.</p>
-          <ul className="panel divide-y-2 divide-ink">{measured.map(({ g, p }) => (
-            <li key={g.id} className="grid items-center gap-x-6 gap-y-2 p-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_9rem]">
-              <div><Link href={`/goals/${g.id}`} className="font-semibold hover:underline">{g.title}</Link><p className="data text-muted">{PROGRESS_LABEL[g.progress_type]}: {p.detail}</p></div>
-              <ProgressBar percent={p.percent} label={g.title} /><p className="md:text-right">{p.percent === null ? "No data" : <><strong>{p.percent}%</strong> {p.word}</>}</p>
-            </li>
-          ))}</ul>
-          <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2">{Object.entries(STATUS_LABEL).map(([s, l]) => <div key={s} className="flex items-baseline gap-2"><dd className="display text-2xl">{ws.goals.filter((g) => g.status === s).length}</dd><dt>{l}</dt></div>)}</dl>
-        </Section>}
-        {habits.length > 0 && <Section title="Habit records">
-          <div className="panel overflow-x-auto" tabIndex={0} role="region" aria-label="Habit records table"><table className="w-full min-w-2xl text-left">
-            <thead><tr className="border-b-2 border-ink">{["Habit", "Current streak", "Longest", "Completed", "7 days", "30 days"].map((t, i) => <th key={t} scope="col" className={i ? "p-3 text-right" : "p-3"}>{t}</th>)}</tr></thead>
-            <tbody>{habits.map((h) => { const d = habitData(ws, h); const s = habitStats(d, today); const u = s.kind === "week" ? "wk" : "";
-              return <tr key={h.id} className="border-b border-line last:border-0"><th scope="row" className="p-3 font-semibold">{h.name}<span className="data block font-normal text-muted">{h.status === "paused" ? "Paused" : describeSchedule(scheduleOn(d, today))}</span></th>
-                {[`${s.current} ${u}`, `${s.longest} ${u}`, s.total, s.week === null ? "New" : `${s.week}%`, s.month === null ? "New" : `${s.month}%`].map((v, i) => <td key={i} className="data p-3 text-right">{v}</td>)}</tr>; })}</tbody>
-          </table></div>
-        </Section>}
-        <Review />
+      <PageHeader title="Progress / The Numbers" intro="Drawn only from what you record. Each measure stands on its own, and nothing is rolled into one score." />
+      <Filters ws={ws} f={f} span={span} today={today} onChange={setFilters} />
+      <nav aria-label="On this page" className="mt-4 flex flex-wrap gap-x-5 gap-y-1">{PARTS.map(([id, l]) => <a key={id} href={`#${id}`} className="inline-flex min-h-10 items-center font-semibold underline underline-offset-4">{l}</a>)}</nav>
+
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-16">
+        <Part id="week" title="By week" how="Things done counts completed habit sessions, tasks, milestones and goals, plus each progress entry. Consistency is sessions done out of sessions due; paused days and sessions still open don't count. A first or last week cut short by your range counts only the days inside it.">
+          {!total.things && total.consistency === null ? <Empty title="Nothing recorded in this range" action={<><ButtonLink href="/tracker">Open Daily Tracker</ButtonLink>{clear}</>}>Finish a task, tick off a habit or log some progress. You can also widen the dates or clear the filters.</Empty> : <>
+            <p className="mb-5 text-lg"><strong>{total.things}</strong> {total.things === 1 ? "thing" : "things"} done on <strong>{total.activeDays}</strong> {total.activeDays === 1 ? "day" : "days"}.</p>
+            <div className="grid gap-8 xl:grid-cols-2">
+              <Chart title="Things done each week"><TrendChart data={series("things")} name="Things done" /></Chart>
+              <Chart title="Habit consistency each week">{total.consistency === null ? <p>No habit sessions were due in this range.</p> : <TrendChart kind="line" unit="%" max={100} data={series("consistency")} name="Consistency" />}</Chart>
+              <Chart title="When you get things done"><TrendChart data={weekdayTotals(focus, from, to)} name="Things done" /></Chart>
+              <Chart title="Hours logged each week">{f.habit ? <p>Hours belong to goals, so the habit filter leaves none to show.</p> : total.hours ? <TrendChart data={series("hours")} name="Time logged" unit="h" /> : <p>No time logged in this range. Goals measured by time add their hours here.</p>}</Chart>
+            </div>
+          </>}
+        </Part>
+
+        <Part id="goals" title="Goal progress" note={noHabit} how="Each goal uses its own yardstick, so these figures aren't comparable with one another. The list shows where goals stand today. The lines work out past progress against your plan as it is now, so adding a milestone or task today also lowers earlier points. A line starts at the goal's first record.">
+          <GoalProgress ws={ws} scoped={scoped} units={units} from={from} to={to} today={today} clear={clear} />
+        </Part>
+
+        <Part id="habits" title="Habit consistency" how="A day counts as missed only if your schedule asked for it. Weekly targets are judged by the week, never by the day. Consistency is sessions done out of sessions due in this range. Streaks in the table cover all time.">
+          {habits.length ? <>
+            <HeatLegend />
+            <div className={cx("grid grid-cols-[minmax(0,1fr)] gap-6", weeks.length <= 13 ? "xl:grid-cols-2" : weeks.length <= 27 && "2xl:grid-cols-2")}>{habits.map((d) => <Heatmap key={d.habit.id} d={d} units={units.get(d.habit.id) ?? []} from={from} to={to} today={today} startsOn={ws.profile.week_starts_on} />)}</div>
+            <h3 className="mt-8 mb-2 text-lg font-bold">Habit records</h3>
+            <div className="panel overflow-x-auto" tabIndex={0} role="region" aria-label="Habit records table"><table className="w-full min-w-2xl text-left">
+              <thead><tr className="border-b-2 border-ink">{["Habit", "Current streak", "Longest", "Completed", "7 days", "30 days"].map((t, i) => <th key={t} scope="col" className={i ? "p-3 text-right" : "p-3"}>{t}</th>)}</tr></thead>
+              <tbody>{habits.map((d) => { const h = d.habit; const s = habitStats(d, today); const u = s.kind === "week" ? "wk" : "";
+                return <tr key={h.id} className="border-b border-line last:border-0"><th scope="row" className="p-3 font-semibold">{h.name}<span className="data block font-normal text-muted">{h.status === "paused" ? "Paused" : describeSchedule(scheduleOn(d, today))}</span></th>
+                  {[`${s.current} ${u}`, `${s.longest} ${u}`, s.total, s.week === null ? "New" : `${s.week}%`, s.month === null ? "New" : `${s.month}%`].map((v, i) => <td key={i} className="data p-3 text-right">{v}</td>)}</tr>; })}</tbody>
+            </table></div>
+          </> : <Empty title="No habits to show" action={ws.habits.length ? clear : <ButtonLink href="/tracker">Open Daily Tracker</ButtonLink>}>{ws.habits.length ? "No habit matches these filters." : "Add a habit and its calendar appears here."}</Empty>}
+        </Part>
+
+        <Part id="categories" title="Category breakdown" how="Everything recorded in your date range, under the category its goal belongs to. Work with no goal, or a goal with no category, sits under No category. Goals complete is a count of goals, not an average of their percentages.">
+          <Categories rows={categories} />
+        </Part>
+
+        <Part id="milestones" title="Milestone timeline" note={noHabit} how="Completed milestones appear if they were finished inside your date range. Overdue, upcoming and undated ones always appear.">
+          <Milestones items={milestoneTimeline(scoped, from, to, today)} ws={ws} today={today} />
+        </Part>
+
+        <Part id="month" title="Monthly overview" note="Uses the month you pick here, not the date range." action={<MonthNav month={month} onChange={(m) => setMonth(m === thisMonth ? null : m)} today={today} />} how="The smaller figure is the month before. A weekly habit target counts in the month its week ends. Goals that moved compares each goal at the start and end of the month.">
+          <MonthOverview ws={focus} goalsFrom={scoped} units={units} month={month} today={today} />
+          <div className="mt-8"><Review key={month} month={month} /></div>
+        </Part>
+
+        <Part id="year" title="Year overview" note="Covers the whole year, not the date range." how="Bars compare months by things done only. Every other column has its own unit, so read each one from top to bottom.">
+          <YearOverview ws={focus} units={units} today={today} days={days} />
+        </Part>
       </div>
     </>
   );
 }
-const Chart = ({ title, children }: { title: string; children: ReactNode }) => <Section title={title}><div className="panel p-4">{children}</div></Section>;
+
+function Part({ id, title, note, how, action, children }: { id: string; title: string; note?: string; how: string; action?: ReactNode; children: ReactNode }) {
+  return (
+    <div id={id} className="min-w-0 scroll-mt-20 border-t-4 border-ink pt-4">
+      <Section title={title} action={action}>
+        {note && <p className="mb-3 font-medium">{note}</p>}
+        <details className="mb-5 max-w-prose"><summary className="inline-block text-sm font-medium underline underline-offset-4">How this is worked out</summary><p className="mt-2">{how}</p></details>
+        {children}
+      </Section>
+    </div>
+  );
+}
+const Chart = ({ title, children }: { title: string; children: ReactNode }) => <div className="min-w-0"><h3 className="mb-2 text-lg font-bold">{title}</h3><div className="panel p-4">{children}</div></div>;
+
+const MAX_LINES = 6;
+function GoalProgress({ ws, scoped, units, from, to, today, clear }: { ws: Workspace; scoped: Workspace; units: UnitMap; from: ISODate; to: ISODate; today: ISODate; clear: ReactNode }) {
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const goals = scoped.goals.filter((g) => g.status !== "archived");
+  if (!goals.length) return <Empty title="No goals to show" action={ws.goals.length ? clear : <ButtonLink href="/goals">See goals</ButtonLink>}>{ws.goals.length ? "No goal matches these filters." : "Add a goal and its progress appears here."}</Empty>;
+  const groups = [...ws.categories.map((c) => ({ id: c.id, name: c.name, color: c.color })), { id: "none", name: "No category", color: "transparent" }]
+    .map((c) => ({ ...c, goals: goals.filter((g) => (categoryOf(ws, g)?.id ?? "none") === c.id).map((g) => ({ g, p: goalProgress(ws, g, today) })).sort((a, b) => Number(isOpenGoal(b.g)) - Number(isOpenGoal(a.g)) || (b.p.percent ?? -1) - (a.p.percent ?? -1)) }))
+    .filter((c) => c.goals.length);
+  const started = goals.filter((g) => { const first = firstRecord(ws, g, units); return first !== null && first <= to; });
+  const shown = (picked ? started.filter((g) => picked.includes(g.id)) : started.filter(isOpenGoal)).slice(0, picked ? MAX_LINES : 4);
+  const on = new Set(shown.map((g) => g.id));
+  const flip = (g: Goal) => setPicked(on.has(g.id) ? [...on].filter((x) => x !== g.id) : [...on, g.id]);
+  return (
+    <>
+      <div className="grid gap-6">{groups.map((c) => (
+        <section key={c.id} aria-label={c.name}>
+          <h3 className="flex items-center gap-3 border-2 border-b-0 border-ink bg-panel px-4 py-2.5 text-lg font-bold"><span aria-hidden className={cx("size-4 border-2 border-ink", c.id === "none" && "hatch")} style={{ backgroundColor: c.color }} />{c.name}<span className="data ml-auto font-normal whitespace-nowrap">{c.goals.filter(({ g }) => g.status === "completed").length} of {c.goals.length} complete</span></h3>
+          <ul className="panel divide-y-2 divide-ink">{c.goals.map(({ g, p }) => (
+            <li key={g.id} className="grid items-center gap-x-6 gap-y-2 p-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_9rem]">
+              <div className="min-w-0"><Link href={`/goals/${g.id}`} className="font-semibold hover:underline">{g.title}</Link><p className="data text-muted">{g.status === "completed" ? "Completed. " : ""}{PROGRESS_LABEL[g.progress_type]}: {p.detail}</p></div>
+              <ProgressBar percent={p.percent} label={g.title} /><p className="md:text-right">{p.percent === null ? "No data" : <><strong>{p.percent}%</strong> {p.word}</>}</p>
+            </li>
+          ))}</ul>
+        </section>
+      ))}</div>
+      <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2">{Object.entries(STATUS_LABEL).map(([s, l]) => <div key={s} className="flex items-baseline gap-2"><dd className="display text-2xl">{scoped.goals.filter((g) => g.status === s).length}</dd><dt>{l}</dt></div>)}</dl>
+
+      <h3 className="mt-10 mb-2 text-lg font-bold">Progress over time</h3>
+      {!started.length ? <p>No goal had progress recorded by {fmt(to)}. A line appears after the first record.</p> : <>
+        <div role="group" aria-label="Goals to chart" className="mb-4 flex flex-wrap gap-2">{started.map((g) => (
+          <button key={g.id} type="button" aria-pressed={on.has(g.id)} disabled={!on.has(g.id) && on.size >= MAX_LINES} onClick={() => flip(g)}
+            className={cx("min-h-10 max-w-full border-2 border-ink px-3 py-1 text-left font-medium disabled:opacity-50", on.has(g.id) ? "bg-ink text-paper" : "bg-panel enabled:hover:bg-shade")}><span aria-hidden>{on.has(g.id) ? "✓ " : "+ "}</span>{g.title}</button>
+        ))}</div>
+        {on.size >= MAX_LINES && <p className="mb-4">Six is the most at once. Take one off to add another.</p>}
+        {shown.length ? <div className="grid gap-6 md:grid-cols-2 2xl:grid-cols-3">{shown.map((g) => {
+          const data = progressHistory(ws, g, units, from, to, today);
+          const word = g.progress_type === "habits" ? "Consistency" : "Progress";
+          return <Chart key={g.id} title={g.title}>{data.length < 2 ? <p>One day of records so far: {data[0]?.value ?? 0}%.</p> : <TrendChart kind="line" step={g.progress_type !== "habits"} unit="%" max={100} height={170} data={data} name={word} />}</Chart>;
+        })}</div> : <p>Choose a goal above to draw its line.</p>}
+      </>}
+    </>
+  );
+}
 
 /** A short written review per month, so the numbers come with a reason. */
-function Review() {
-  const { ws, today, commit } = useWorkspace();
-  const [month, setMonth] = useState<ISODate>(`${today.slice(0, 7)}-01`);
+function Review({ month }: { month: ISODate }) {
+  const { ws, commit } = useWorkspace();
   const key = month.slice(0, 7);
   const r = ws.reflections.find((x) => x.month === key);
   const text = z.string().trim().max(5000, "Keep this under 5,000 characters");
   return (
-    <Section title="Monthly review" action={<MonthNav month={month} onChange={setMonth} today={today} />}>
+    <div>
+      <h3 className="mb-2 text-lg font-bold">Your review of {fmt(month, "MMMM yyyy")} (optional)</h3>
       <div className="blueprint border-2 border-ink p-5 sm:p-7">
         <Form key={key} schema={z.object({ built: text, learned: text, next: text })} onValid={(v) => {
           if (!r && !v.built && !v.learned && !v.next) return "Write something in at least one box first.";
@@ -95,6 +188,6 @@ function Review() {
           <Button type="submit" className="justify-self-start">Save review</Button>
         </Form>
       </div>
-    </Section>
+    </div>
   );
 }
