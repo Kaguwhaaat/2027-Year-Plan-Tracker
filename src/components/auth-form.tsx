@@ -36,7 +36,10 @@ function Frame({ title, intro, children }: { title: string; intro?: ReactNode; c
   );
 }
 const linkClass = "font-semibold underline decoration-2 underline-offset-4 hover:text-mark-ink";
-const Sent = ({ children }: { children: ReactNode }) => <p role="status" className="border-2 border-ink bg-accent p-4 font-medium">{children}</p>;
+const Sent = ({ children }: { children: ReactNode }) => (
+  <div role="status" className="grid gap-2 border-2 border-ink bg-accent p-4 font-medium">{children}
+    <p>Nothing after a few minutes? Look in your spam folder, and mark the email as not spam so the next one reaches your inbox.</p></div>
+);
 
 export function LocalStart() {
   const router = useRouter();
@@ -91,7 +94,9 @@ export function SignupForm() {
   if (!hasSupabase) return <LocalStart />;
   return (
     <Frame title="Create your account">
-      {sent ? <Sent>Check {sent} for a confirmation link. It opens your new plan, on any device.</Sent> : (
+      {sent ? <Sent><p>Check {sent} for a confirmation link. It opens your new plan, on any device.</p>
+        {/* Supabase sends nothing to an address that already has an account, and doesn't say so, to keep that private. */}
+        <p>If that address already has an account, no email is sent. <Link className="underline underline-offset-4" href="/login">Log in</Link> or <Link className="underline underline-offset-4" href="/forgot-password">reset your password</Link> instead.</p></Sent> : (
         <Form schema={signupSchema} onValid={async ({ display_name, email, password }) => {
           const { data, error } = await supabaseEmail().auth.signUp({ email, password, options: { data: { display_name }, emailRedirectTo: confirmUrl("/onboarding") } });
           if (error) return explain(error);
@@ -117,7 +122,7 @@ export function ForgotForm() {
   if (!hasSupabase) return <LocalStart />;
   return (
     <Frame title="Reset your password" intro={<p>Enter your email and we&apos;ll send a link to choose a new one.</p>}>
-      {sent ? <Sent>If {sent} has an account, a reset link is on its way. It works once, on any device.</Sent> : (
+      {sent ? <Sent><p>If {sent} has an account, a reset link is on its way. It works once, on any device.</p></Sent> : (
         <Form schema={forgotSchema} onValid={async ({ email }) => {
           const { error } = await supabaseEmail().auth.resetPasswordForEmail(email, { redirectTo: confirmUrl("/reset-password") });
           if (error) return explain(error);
