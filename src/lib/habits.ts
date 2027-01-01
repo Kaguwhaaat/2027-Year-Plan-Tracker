@@ -108,6 +108,20 @@ export function buildUnits(d: HabitData, today: ISODate): Unit[] {
   return units;
 }
 
+const cache = new WeakMap<Workspace, Map<string, { data: HabitData; units: Unit[] }>>();
+/** Every award reads the same units, so they are worked out once for each version of the plan. Plans are replaced, never edited in place. */
+export function habitRecord(ws: Workspace, habit: Habit, today: ISODate): { data: HabitData; units: Unit[] } {
+  const mine = cache.get(ws) ?? new Map<string, { data: HabitData; units: Unit[] }>();
+  cache.set(ws, mine);
+  const key = `${habit.id}|${today}`;
+  const found = mine.get(key);
+  if (found) return found;
+  const data = habitData(ws, habit);
+  const made = { data, units: buildUnits(data, today) };
+  mine.set(key, made);
+  return made;
+}
+
 export function buildRuns(units: Unit[]): { runs: Run[]; current: Run | null } {
   const runs: Run[] = [];
   let open: Run | null = null;
