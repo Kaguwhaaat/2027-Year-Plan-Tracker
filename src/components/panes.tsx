@@ -142,7 +142,7 @@ export function Panes({ label, panes, always, slots = {}, at: asked, onAt, class
 /** True where a sideways finger is already moving something else, such as a wide table. */
 function slides(el: Element | null, root: Element) {
   for (; el && el !== root; el = el.parentElement) {
-    if (el.matches("input, textarea, select")) return true;
+    if (el.matches("input, textarea, select, [data-drag]")) return true;
     if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
   }
   return false;

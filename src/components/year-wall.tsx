@@ -8,8 +8,10 @@ const W = 20, H = 11, GAP = 1.6;
  * "2027" in 365 bricks, one per day. Laid = work was recorded that day.
  * With no data it draws the finished wall, for the landing page.
  */
-export function YearWall({ days, today, animate, className, tone = "ink", stacked }: {
+export function YearWall({ days, today, animate, className, tone = "ink", stacked, picked }: {
   days?: Map<ISODate, number>; today?: ISODate; animate?: boolean; className?: string; tone?: "ink" | "red"; stacked?: boolean;
+  /** A day to outline. Each brick also carries its date, for a page that lets people choose one. */
+  picked?: ISODate;
 }) {
   // Stacked: 20 over 27, for poster-sized use.
   const at = (b: (typeof BRICKS)[number]) => (stacked && b.digit > 1 ? { x: b.x - 23 + (b.digit === 3 ? 1 : 0), y: b.y + WALL_H + 2 } : b);
@@ -24,13 +26,14 @@ export function YearWall({ days, today, animate, className, tone = "ink", stacke
         const on = !days || days.has(b.date);
         const now = b.date === today;
         return (
-          <rect key={b.date} x={at(b).x * W + GAP / 2} y={at(b).y * H + GAP / 2} width={W - GAP} height={H - GAP}
+          <rect key={b.date} data-day={b.date} x={at(b).x * W + GAP / 2} y={at(b).y * H + GAP / 2} width={W - GAP} height={H - GAP}
             fill={now ? "var(--accent)" : on ? solid : "transparent"} stroke={on || now ? "none" : today && b.date < today ? "var(--muted)" : "var(--rule)"} strokeWidth={0.8}
             className={animate ? "lay brick" : undefined} style={animate ? { animationDelay: `${i * 4}ms` } : undefined}>
             {days && <title>{`${fmt(b.date)}: ${now ? "today, " : ""}${days.get(b.date) ?? "nothing"} recorded`}</title>}
           </rect>
         );
       })}
+      {BRICKS.filter((b) => b.date === picked).map((b) => <rect key="picked" x={at(b).x * W - 1} y={at(b).y * H - 1} width={W + 2} height={H + 2} fill="var(--accent)" stroke="var(--ink)" strokeWidth={3} pointerEvents="none" />)}
     </svg>
   );
 }

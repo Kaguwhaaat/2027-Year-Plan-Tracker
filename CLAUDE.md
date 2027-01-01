@@ -33,6 +33,10 @@ Next.js App Router, React, TypeScript, Tailwind 4, Supabase, React Flow, Rechart
   - A personal award's key holds its number and the record's id. The first line of its stored evidence is its name, so it outlives a renamed or deleted goal: read it with `readUnlock()`.
   - Progress marks need something that builds up. Habit goals show consistency, so they only have a "finished" award. Nothing rewards writing reflections, because they are optional.
 - The Numbers (`/analytics`) keeps its filters in the address. `src/lib/numbers.ts` reads them, narrows the plan and does every sum. Past progress is worked out against today's plan and its line starts at the first record; the page says so.
+  - Its charts are ours, in `src/components/numbers`: `Plot` (bars and lines), `heatmap.tsx`, `timeline.tsx`. Recharts still draws the Overview, goal and landing charts. `src/lib/plot.ts` holds their sums: steps up the side, keys, and the timeline's window.
+  - Anything that can be pointed at can be opened. `Ledger` lists the records behind it, which come from `src/lib/behind.ts` and must add up to the figure; a test checks every measure. A figure of 0% still opens, because sessions were due.
+  - A mouse points and clicks; a finger chooses, then uses Show records; keys step along (`role="slider"`) and Enter opens. Mark anything dragged sideways `data-drag`, or the swipe changes tab.
+  - A change of filter moves the marks already there (`plot-bar`, `plot-moves`). Keep their keys by position.
 - Reflections (`/reflections`) are rows in `notes`; the questions are `PROMPTS` in `src/lib/reflections.ts`. An entry stores the question it answered, so rewording one never changes past entries. Goal pages show the same entries through `ReflectionEntry`. Monthly reviews are separate (`reflections` table) and stay on The Numbers.
 - Reports (`/reports?period=2027-06` or `2027`) come from `buildReport` in `src/lib/reports.ts`, which reuses the sums in `numbers.ts`. `src/components/report/document.tsx` is the page and the PDF; `story.tsx` is the full-screen version, and a slide exists only when it has something to show. Every figure carries a `SourceTag`. Anything new on screen that isn't part of the report needs `print:hidden`.
 - The story's music is written in `src/lib/score.ts` and played by `src/components/report/music.ts` with Web Audio: no recordings, no downloads. The tune is the period's own activity. A slide lasts exactly four bars, so cuts land on the beat; change the tempo there and the slides follow. It starts only from the Play story button, and the mute choice is kept in this browser.
@@ -109,6 +113,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 - `tests/domain.test.ts`: progress, hierarchy, achievements and their thresholds, map view.
 - `tests/personal-awards.test.ts`: when each personal award is earned and isn't, names that last, database limits.
 - `tests/numbers.test.ts`: filters, date ranges, summaries that must add up, heatmap days, progress history, milestone timeline.
+- `tests/behind.test.ts`: records behind every figure add up to it, streak positions, chart steps, the timeline's zoom and window.
 - `tests/reflections.test.ts`: search, filters, grouping, form limits.
 - `tests/reports.test.ts`: periods, streaks inside a period, totals that must agree, story slides, guesses, reflections offered.
 - `tests/story.test.ts`: the city adds up to the report, the tune, slide length.
@@ -141,7 +146,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 | 12B The same for Overview, goals, tracker, map and the other pages | Built, no database change |
 | 13 Own colour scheme, any colour for items, logo | Colours built. `20270104000000_own_scheme.sql` has to be run on the live database; until then a mixed scheme stays on the device. Logo: the crane, chosen by the owner, is in place everywhere |
 | 14 Everyday pages fit one screen: panels scroll on desktop, tabs on phones, slimmer headers | Built, no database change |
-| 15 Livelier, interactive Analytics | Agreed in outline, not started |
+| 15 Livelier, interactive Analytics | Built, no database change |
 | 16 3D view of the Year Map, beside Canvas and List | Agreed in outline, not started |
 
 ### Decided by the owner for reports

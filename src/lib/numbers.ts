@@ -143,13 +143,13 @@ export function weeklyNumbers(ws: Workspace, units: UnitMap, from: ISODate, to: 
   return weeksBetween(from, to).map((w) => {
     const a = maxDate(w, from), b = minDate(addDays(w, 6), to);
     const minutes = ws.progress_logs.filter((l) => l.kind === "time" && l.log_date >= a && l.log_date <= b).reduce((n, l) => n + l.amount, 0);
-    return { label: fmt(a, "d MMM"), things: range(a, b).reduce((n, d) => n + (days.get(d) ?? 0), 0), consistency: windowConsistency(all, a, b, today), hours: Math.round((minutes / 60) * 10) / 10 };
+    return { from: a, to: b, label: fmt(a, "d MMM"), things: range(a, b).reduce((n, d) => n + (days.get(d) ?? 0), 0), consistency: windowConsistency(all, a, b, today), hours: Math.round((minutes / 60) * 10) / 10 };
   });
 }
 export function weekdayTotals(ws: Workspace, from: ISODate, to: ISODate) {
   const n = Array<number>(7).fill(0);
   for (const [d, c] of activityByDay(ws)) if (d >= from && d <= to) n[weekday(d)] += c;
-  return [1, 2, 3, 4, 5, 6, 0].map((i) => ({ label: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][i], value: n[i] }));
+  return [1, 2, 3, 4, 5, 6, 0].map((i) => ({ day: i, label: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][i], value: n[i] }));
 }
 
 /* Goals ----------------------------------------------------------------------- */
@@ -175,7 +175,7 @@ export function progressHistory(ws: Workspace, g: Goal, units: UnitMap, from: IS
   if (!first || first > to) return [];
   const start = maxDate(from, first);
   const span = daysBetween(start, to), n = Math.min(points, span);
-  return Array.from({ length: n + 1 }, (_, i) => addDays(start, n ? Math.round((span * i) / n) : 0)).map((d) => ({ label: fmt(d, "d MMM"), value: progressOn(ws, g, units, d, today) }));
+  return Array.from({ length: n + 1 }, (_, i) => addDays(start, n ? Math.round((span * i) / n) : 0)).map((d) => ({ date: d, label: fmt(d, "d MMM"), value: progressOn(ws, g, units, d, today) }));
 }
 
 /* Categories and milestones ------------------------------------------------------ */

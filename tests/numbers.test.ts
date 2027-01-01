@@ -144,7 +144,7 @@ describe("goal progress over time", () => {
     expect(n.firstRecord(ws, t, u)).toBe("2027-04-30");
     expect(n.progressOn(ws, t, u, "2027-04-29", TODAY)).toBeNull();
     const h = n.progressHistory(ws, t, u, "2027-01-01", TODAY, TODAY);
-    expect(h[0]).toEqual({ label: "30 Apr", value: 10 });
+    expect(h[0]).toEqual({ date: "2027-04-30", label: "30 Apr", value: 10 });
     expect(h.at(-1)?.value).toBe(50);
     expect(n.progressHistory(ws, t, u, "2027-01-01", "2027-04-01", TODAY)).toEqual([]);
   });
