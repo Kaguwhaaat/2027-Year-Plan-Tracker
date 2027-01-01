@@ -3,7 +3,7 @@ import * as act from "@/lib/actions";
 import { range } from "@/lib/dates";
 import { applyOps, emptyWorkspace, type Op } from "@/lib/ops";
 import { goalProgress } from "@/lib/progress";
-import { buildReport, defaultYear, periodOf, readPeriod, reportNotes, storySlides } from "@/lib/reports";
+import { buildReport, defaultYear, periodOf, readPeriod, reportNotes, storyGuess, storySlides, verdict } from "@/lib/reports";
 import { sampleWorkspace } from "@/lib/sample";
 import type { HabitLog, Profile, Workspace } from "@/lib/types";
 
@@ -90,4 +90,33 @@ it("offers the period's reflections and monthly reviews, oldest first", () => {
   ws.reflections = [{ id: "r", month: "2027-06", built: "A shed", learned: "", next: "Paint" }, { id: "blank", month: "2027-05", built: "", learned: "", next: "" }];
   expect(reportNotes(ws, periodOf("2027-06", "2027-07-05")).map((n) => [n.id, n.body])).toEqual([["r", "Built: A shed\n\nNext: Paint"], ["early", "early"], ["late", "late"]]);
   expect(reportNotes(ws, periodOf("2027", "2027-07-05")).map((n) => n.id)).toEqual(["r", "early", "late", "other"]);
+});
+
+describe("story guesses", () => {
+  const today = "2027-12-20";
+  const r = buildReport(sampleWorkspace(profile, today), periodOf("2027", today), today);
+  it("offer real choices, with the right answer among them", () => {
+    for (const key of ["habits", "activity", "categories"] as const) {
+      const g = storyGuess(r, key)!;
+      expect(g.options.length).toBeGreaterThan(1);
+      expect(g.options.length).toBeLessThanOrEqual(4);
+      expect(g.options.map((o) => o.id)).toContain(g.answer);
+      expect(new Set(g.options.map((o) => o.id)).size).toBe(g.options.length);
+    }
+    const top = [...r.habits].sort((a, b) => b.sessions - a.sessions)[0];
+    expect(storyGuess(r, "habits")!.answer).toBe(top.habit.id);
+    expect(storyGuess(r, "activity")!.options.every((o) => r.activity[Number(o.id)].value)).toBe(true);
+  });
+  it("aren't asked when there is one choice, a tie, or nothing to guess", () => {
+    expect(storyGuess({ ...r, habits: r.habits.slice(0, 1) }, "habits")).toBeNull();
+    expect(storyGuess({ ...r, activity: [{ label: "a", value: 4 }, { label: "b", value: 4 }, { label: "c", value: 1 }] }, "activity")).toBeNull();
+    expect(storyGuess({ ...r, activity: [{ label: "a", value: 4 }, { label: "b", value: 0 }, { label: "c", value: null }] }, "activity")).toBeNull();
+    expect(storyGuess(r, "cover")).toBeNull();
+  });
+  it("say whether it was right, and nothing to someone who asked to be shown", () => {
+    const g = { question: "?", options: [{ id: "a", label: "Run" }, { id: "b", label: "Read" }], answer: "a" };
+    expect(verdict(g, "a")).toBe("You guessed it.");
+    expect(verdict(g, "b")).toBe('Not quite. You said "Read", but it was "Run".');
+    expect(verdict(g, "")).toBeNull();
+  });
 });

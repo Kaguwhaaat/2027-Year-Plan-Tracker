@@ -36,6 +36,10 @@ Next.js App Router, React, TypeScript, Tailwind 4, Supabase, React Flow, Rechart
 - Reflections (`/reflections`) are rows in `notes`; the questions are `PROMPTS` in `src/lib/reflections.ts`. An entry stores the question it answered, so rewording one never changes past entries. Goal pages show the same entries through `ReflectionEntry`. Monthly reviews are separate (`reflections` table) and stay on The Numbers.
 - Reports (`/reports?period=2027-06` or `2027`) come from `buildReport` in `src/lib/reports.ts`, which reuses the sums in `numbers.ts`. `src/components/report/document.tsx` is the page and the PDF; `story.tsx` is the full-screen version, and a slide exists only when it has something to show. Every figure carries a `SourceTag`. Anything new on screen that isn't part of the report needs `print:hidden`.
 - The story's music is written in `src/lib/score.ts` and played by `src/components/report/music.ts` with Web Audio: no recordings, no downloads. The tune is the period's own activity. A slide lasts exactly four bars, so cuts land on the beat; change the tempo there and the slides follow. It starts only from the Play story button, and the mute choice is kept in this browser.
+- The story's touchable parts are in `src/components/report/play.tsx`: guesses, the card pack, the cards and the goal carousel. `storyGuess` in `reports.ts` decides what is asked: every choice is real, and nothing is asked when the top two are level. Guesses are never saved or scored.
+  - Left to play, each one opens itself and the story moves on. Once the reader is handling something (`held`), it waits for them. Back, Next and the arrow keys always skip.
+  - A swipe inside the pack or carousel must not reach the dialog, which would change slide.
+- The report page builds as it is scrolled: mark a part `on-scroll-*` and `use-build.ts` makes it wait. Its parent is what's watched. Anything moved by scrolling needs `@media screen`, or it prints.
 - `src/lib/city.ts` turns the period into towers (a day each, or a week each for a year) whose heights add up to the report's total; `city.tsx` draws them, moving in the story and still on the page and PDF. `poster.tsx` holds the other marks. Any number on them is a real figure.
 - Story motion: hard steps, nothing that flashes the whole screen, looping things carry `.loop` so Pause stops them. With reduced motion the story opens still and silent. Text over a picture needs its own solid ground.
 - Phones open the Year Map as a list. Their choice is saved apart from bigger screens (`src/lib/map-view.ts`).
@@ -90,7 +94,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 - `tests/personal-awards.test.ts`: when each personal award is earned and isn't, names that last, database limits.
 - `tests/numbers.test.ts`: filters, date ranges, summaries that must add up, heatmap days, progress history, milestone timeline.
 - `tests/reflections.test.ts`: search, filters, grouping, form limits.
-- `tests/reports.test.ts`: periods, streaks inside a period, totals that must agree, story slides, reflections offered.
+- `tests/reports.test.ts`: periods, streaks inside a period, totals that must agree, story slides, guesses, reflections offered.
 - `tests/story.test.ts`: the city adds up to the report, the tune, slide length.
 - `tests/theme.test.ts`: contrast in every scheme and mode, category colours, the saved choice.
 - `tests/csp.test.ts`: the security policy.
@@ -115,7 +119,8 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 | 8 Colour schemes, light and dark mode | Built. `20270103000000_theme.sql` has to be run on the live database for the choice to reach the account |
 | 9 More achievements from the user's own goals, habits, plans and analytics | Built, no database change |
 | 10 Photos and media | Set aside by the owner for now |
-| 11 Interactive story: card pack, reveals, carousel, scroll effects | Agreed, not started |
+| 11 Interactive story: card pack, reveals, carousel, scroll effects | Built, no database change |
+| 12 Motion and brutalist design across the whole site | Asked for by the owner. Plan to be agreed first |
 
 ### Decided by the owner for reports
 

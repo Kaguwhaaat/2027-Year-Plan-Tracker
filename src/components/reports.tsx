@@ -40,6 +40,7 @@ export function Reports() {
 
   return (
     <>
+      {has && <div aria-hidden className="reading-track fixed inset-x-0 top-0 z-40 h-1.5 print:hidden"><div className="reading h-full bg-accent" /></div>}
       <div className="print:hidden">
         <PageHeader title="Reports" intro="Look back at a month or the whole year. Play it as a story with its own music, or keep it as a PDF." />
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">

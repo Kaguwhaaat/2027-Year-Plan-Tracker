@@ -9,9 +9,9 @@ import { cx } from "../ui";
 
 /* The marks of a brutalist poster. Those that carry data say so; the rest are hidden from screen readers. */
 
-/** One stripe a day, as wide as the day was full. Days with nothing leave a gap. */
+/** One stripe a day, as wide as the day was full. Days with nothing, and days still to come, leave a gap. */
 export function Barcode({ days, p, className }: { days: Map<ISODate, number>; p: Period; className?: string }) {
-  const bars = range(p.from, p.to).reduce<{ x: number; w: number }[]>((out, d) => {
+  const bars = range(p.from, p.end).reduce<{ x: number; w: number }[]>((out, d) => {
     const last = out.at(-1);
     out.push({ x: last ? last.x + Math.max(1, last.w) + 1 : 0, w: Math.min(8, days.get(d) ?? 0) });
     return out;

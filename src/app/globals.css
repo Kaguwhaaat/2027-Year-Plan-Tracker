@@ -83,6 +83,13 @@
   .drop { animation: drop 0.2s steps(3) backwards; }
   .cut { animation: cut 0.32s steps(5) backwards; }
   .erect { animation: erect 0.34s steps(4) backwards; }
+  /* The card pack: its strip peels from the left as it is pulled, then flies off. */
+  .pack-strip { transform-origin: 100% 100%; transform: translate(calc(var(--tear) * 12%), calc(var(--tear) * -40%)) rotate(calc(var(--tear) * 16deg)); }
+  .pack-strip::after { content: ""; position: absolute; inset: auto 0 -10px; height: 10px; background: linear-gradient(135deg, var(--accent) 7px, transparent 0) 0 0 / 14px 10px, linear-gradient(-135deg, var(--accent) 7px, transparent 0) 0 0 / 14px 10px; }
+  .pack-gone { transform: translate(60%, -160%) rotate(38deg); opacity: 0; transition: transform 0.3s steps(6), opacity 0.05s 0.28s; }
+  .card { transform-style: preserve-3d; transform: rotateY(180deg); transition: transform 0.3s steps(6); > * { grid-area: 1 / 1; backface-visibility: hidden; } }
+  .card-back { position: relative; transform: rotateY(180deg); }
+  .card-up { transform: none; }
   [data-paused] .loop { animation-play-state: paused; }
 }
 @keyframes appear { from { opacity: 0; } }
@@ -93,6 +100,27 @@
 @keyframes sun { to { transform: rotate(360deg); } }
 @keyframes ticker { to { transform: translateX(-50%); } }
 @keyframes grain { 25% { transform: translate(-31px, 17px); } 50% { transform: translate(23px, -41px); } 75% { transform: translate(-13px, -29px); } }
+
+/* The report page builds as the reader reaches each part. `use-build.ts` says when; paper never waits. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .on-scroll-slab[data-wait] { transform: translateX(-102%); }
+  .on-scroll-up[data-wait] { transform: scaleY(0); }
+  .on-scroll-wipe[data-wait] { clip-path: inset(0 100% 0 0); }
+  .on-scroll-turn[data-wait] { transform: rotate(-90deg) scale(0); }
+  .on-scroll-slab[data-built] { animation: slab 0.35s steps(6) backwards; }
+  .on-scroll-up[data-built] { animation: erect 0.5s steps(7) backwards; }
+  .on-scroll-wipe[data-built] { animation: cut 0.6s steps(9) backwards; }
+  .on-scroll-turn[data-built] { animation: turn 0.35s steps(6) backwards; }
+  @supports (animation-timeline: view()) {
+    .drift { animation: drift linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+    .reading { animation: story-fill linear both; animation-timeline: scroll(root); transform-origin: left; }
+  }
+}
+.reading-track { display: none; }
+@media screen and (prefers-reduced-motion: no-preference) { @supports (animation-timeline: scroll()) { .reading-track { display: block; } } }
+@keyframes slab { from { transform: translateX(-102%); } }
+@keyframes turn { from { transform: rotate(-90deg) scale(0); } }
+@keyframes drift { to { transform: translateY(22%); } }
 
 .story-fill { animation: story-fill linear both; }
 @keyframes story-fill { from { transform: scaleX(0); } }
