@@ -141,7 +141,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 | 6A Filters and The Numbers | Built |
 | 6B Reflections | Built |
 | 6C Monthly and yearly reports | Built |
-| 7 Polish and deployment | Live at https://2027-year-plan-tracker.vercel.app. Missing: an SMTP email service (needs the owner's account) |
+| 7 Polish and deployment | Live at https://2027-year-plan-tracker.vercel.app. Email goes through a separate Gmail account set up by the owner in Supabase; new mail may land in spam until it has a reputation or its own domain |
 | Reports redesign: music, moving visuals, brutalist style | Built from the owner's reference image |
 | 8 Colour schemes, light and dark mode | Built. `20270103000000_theme.sql` is applied on the live database |
 | 9 More achievements from the user's own goals, habits, plans and analytics | Built, no database change |
