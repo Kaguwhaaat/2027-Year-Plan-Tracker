@@ -30,7 +30,7 @@ export function SidePanel({ model, selected, onSelect }: { model: MapModel; sele
   if (selected === "year")
     return (
       <Frame label="Centre of the map" title="2027" onClose={() => onSelect(null)}>
-        <p>Everything grows from here. Add a branch, or drag from a node&apos;s side handles to connect it.</p>
+        <p>Everything grows from here. Add a branch here. On the Canvas you can also drag from a node&apos;s side handles to connect it.</p>
         <div className="mt-4 flex flex-wrap gap-2">
           {(["category", "goal", "task", "habit"] as NodeType[]).map((t) => <Button key={t} size="sm" variant="outline" onClick={() => c.create(t, "year")}><Plus className="size-4" />{TYPE_LABEL[t]}</Button>)}
         </div>

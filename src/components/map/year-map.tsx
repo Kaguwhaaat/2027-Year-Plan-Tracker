@@ -20,6 +20,7 @@ import { Button, cx, IconButton, Modal, Switcher } from "../ui";
 import { buildModel, parentTitle, type Filters, type MapModel } from "./model";
 import { drawLines, edgeTypes, nodeTypes, type LineEdge, type MapNode } from "./nodes";
 import { SidePanel } from "./side-panel";
+import { SolidMap, type Solids } from "./solid";
 import { TreeList } from "./tree-list";
 
 const watchPhone = (changed: () => void) => {
@@ -44,6 +45,7 @@ function Workspace() {
   const model = useMemo(() => buildModel(ws, today, filters), [ws, today, filters]);
   const phone = usePhone();
   const view = mapView(settings, phone);
+  const solids = useRef<Solids>(null);
 
   const wsRef = useRef(ws);
   useEffect(() => { wsRef.current = ws; }, [ws]);
@@ -58,6 +60,7 @@ function Workspace() {
   };
   const search = () => {
     const hits = model.visible.filter(model.matches);
+    if (view === "3d") solids.current?.show(hits.map((n) => n.key));
     if (view === "canvas" && hits.length) void flow.fitView({ nodes: hits.map((n) => ({ id: n.key })), padding: "20%", maxZoom: 1.1, duration: 300 });
   };
 
@@ -65,7 +68,7 @@ function Workspace() {
     <div className="flex h-[calc(100dvh-7rem)] flex-col lg:h-dvh">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b-4 border-ink bg-paper px-4 py-3">
         <h1 className="display cut -mt-3 mr-auto -ml-4 bg-main px-4 py-3 2xl:-mb-3 text-3xl text-white sm:text-4xl 2xl:mr-0">The Year Map</h1>
-        <Switcher label="Map view" value={view} onChange={(v) => saveSettings(chooseView(v, phone))} options={[{ value: "canvas", label: "Canvas" }, { value: "list", label: "List" }]} />
+        <Switcher label="Map view" value={view} onChange={(v) => saveSettings(chooseView(v, phone))} options={[{ value: "canvas", label: "Canvas" }, { value: "3d", label: "3D" }, { value: "list", label: "List" }]} />
         <form className="flex min-w-0 flex-1 flex-wrap gap-2 max-2xl:order-last max-2xl:basis-full" onSubmit={(e) => { e.preventDefault(); search(); }}>
           <label className="relative min-w-32 flex-1"><span className="sr-only">Search the map</span><Search className="absolute top-3 left-3 size-5 text-muted" aria-hidden />
             <input type="search" className="input pl-10!" placeholder="Search" value={filters.query} onChange={(e) => setFilters({ ...filters, query: e.target.value })} /></label>
@@ -78,7 +81,7 @@ function Workspace() {
         <Button variant="outline" onClick={() => c.create("goal", "year")}><Plus className="size-5" />Goal</Button>
       </header>
       <div className="relative min-h-0 flex-1 overflow-hidden">
-        {view === "canvas" ? <Canvas model={model} selected={selected} onSelect={setSelected} onConnect={(a, b) => setPair([a, b])} saveSettings={saveSettings} toggle={toggle} tidy={tidy} /> : (
+        {view === "canvas" ? <Canvas model={model} selected={selected} onSelect={setSelected} onConnect={(a, b) => setPair([a, b])} saveSettings={saveSettings} toggle={toggle} tidy={tidy} /> : view === "3d" ? <SolidMap key={String(phone)} ref={solids} phone={phone} model={model} selected={selected} onSelect={setSelected} saveSettings={saveSettings} toggle={toggle} /> : (
           <div className="blueprint h-full overflow-y-auto p-4 sm:p-8"><div className={cx("max-w-4xl", selected && "sm:mr-96")}>
             {settings.yearCollapsed && <Button className="mb-4" variant="outline" onClick={() => saveSettings({ yearCollapsed: false })}>Show all branches</Button>}
             <TreeList model={model} selected={selected} onSelect={setSelected} onToggle={toggle} />

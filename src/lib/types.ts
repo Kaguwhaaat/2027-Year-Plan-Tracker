@@ -34,14 +34,18 @@ export interface Profile {
   /** Someone's own colours, null until they make some. Missing until the own-scheme update has been run. */
   theme_custom?: string | null;
 }
+interface Camera { x: number; z: number; yaw: number; pitch: number; zoom: number }
 export interface MapSettings {
   viewport?: { x: number; y: number; zoom: number };
   year?: { x: number; y: number };
   yearCollapsed?: boolean;
-  view?: "canvas" | "list";
+  view?: "canvas" | "3d" | "list";
   /** Phones keep their own choice, so it never changes the view on a bigger screen. */
-  phoneView?: "canvas" | "list";
+  phoneView?: "canvas" | "3d" | "list";
   showGrid?: boolean;
+  /** Where the 3D view was last looking from, kept apart for phones too. */
+  camera?: Camera;
+  phoneCamera?: Camera;
 }
 
 export interface Category extends MapFields {
