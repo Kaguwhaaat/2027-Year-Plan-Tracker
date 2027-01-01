@@ -13,6 +13,7 @@ import { STATUS_LABEL } from "./forms/entity-forms";
 import { GoalCard } from "./goal-card";
 import { MonthGrid, MonthNav, shiftMonth } from "./month-grid";
 import { WorkRow } from "./task-row";
+import { Fit, Panes } from "./panes";
 import { Button, cx, Empty, PageHeader, Section, Switcher } from "./ui";
 
 type Tab = "goals" | "timeline" | "tasks";
@@ -23,14 +24,16 @@ export function GoalsView() {
   const tab = (["goals", "timeline", "tasks"].includes(q.get("tab") ?? "") ? q.get("tab") : "goals") as Tab;
   return (
     <>
-      <PageHeader art="goals" tone="accent" title="Goals">
+      <PageHeader art="goals" tone="accent" title="Goals" intro="What you want done, and the steps there.">
         <Button onClick={() => c.create("goal")}><Plus className="size-5" />Goal</Button>
         <Button variant="outline" onClick={() => c.create("milestone")}><Plus className="size-5" />Milestone</Button>
         <Button variant="outline" onClick={() => c.create("task")}><Plus className="size-5" />Task</Button>
       </PageHeader>
-      <div className="mb-8 flex"><Switcher label="Show" value={tab} onChange={(t) => router.replace(t === "goals" ? "/goals" : `/goals?tab=${t}`)}
-        options={[{ value: "goals", label: "Goals" }, { value: "timeline", label: "Milestones" }, { value: "tasks", label: "Tasks" }]} /></div>
-      {tab === "goals" ? <GoalList initial={q.get("status")} /> : tab === "timeline" ? <Timeline /> : <Tasks />}
+      <Panes always label="Show" at={tab} onAt={(t) => router.replace(t === "goals" ? "/goals" : `/goals?tab=${t}`, { scroll: false })} panes={[
+        { id: "goals", label: "Goals", own: true, body: <GoalList initial={q.get("status")} /> },
+        { id: "timeline", label: "Milestones", body: <Timeline /> },
+        { id: "tasks", label: "Tasks", own: true, body: <Tasks /> },
+      ]} />
     </>
   );
 }
@@ -48,15 +51,15 @@ function GoalList({ initial }: { initial: string | null }) {
     .sort((a, b) => (a.target_date ?? "9999").localeCompare(b.target_date ?? "9999"));
   if (!ws.goals.length) return <Empty title="No goals yet" action={<Button onClick={() => c.create("goal")}>Add goal</Button>}>Start with one thing you want to have done by the end of 2027. You can break it down afterwards.</Empty>;
   return (
-    <>
-      <div className="mb-6 grid gap-3 sm:grid-cols-[1fr_auto_auto]">
-        <label><span className="sr-only">Search goals</span><input type="search" className="input" placeholder="Search goals" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+    <Fit label="Goals" top={
+      <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-[1fr_auto_auto]">
+        <label className="max-sm:col-span-2"><span className="sr-only">Search goals</span><input type="search" className="input" placeholder="Search goals" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
         <label><span className="sr-only">Category</span><select className="input" value={cat} onChange={(e) => setCat(e.target.value)}><option value="">All categories</option>{ws.categories.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}<option value="none">No category</option></select></label>
         <label><span className="sr-only">Status</span><select className="input" value={status} onChange={(e) => setStatus(e.target.value as GoalStatus)}><option value="current">Current goals</option>{Object.entries(STATUS_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-      </div>
-      {list.length ? <div className="grid gap-5 md:grid-cols-2 2xl:grid-cols-3">{list.map((g) => <GoalCard key={g.id} goal={g} />)}</div>
+      </div>}>
+      {list.length ? <div className="grid gap-5 @2xl:grid-cols-2 @6xl:grid-cols-3">{list.map((g) => <GoalCard key={g.id} goal={g} />)}</div>
         : <Empty title="No goals match" action={<Button variant="outline" onClick={() => { setQuery(""); setCat(""); setStatus("current"); }}>Clear filters</Button>}>Try a different search, category or status.</Empty>}
-    </>
+    </Fit>
   );
 }
 
@@ -85,7 +88,7 @@ function Timeline() {
   ].filter((g) => g.list.length);
   return (
     <>
-      <div className="panel mb-10 overflow-x-auto" tabIndex={0} role="region" aria-label="Milestone timeline. The same milestones are listed below.">
+      <div className="panel mb-4 overflow-x-auto" tabIndex={0} role="region" aria-label="Milestone timeline. The same milestones are listed below.">
         <div className="relative" style={{ minWidth: Math.max(640, months.length * 84) }}>
           <div className="data flex border-b-2 border-ink">{months.map((m) => <span key={m} className="border-ink px-2 py-1 not-last:border-r" style={{ width: `${(daysBetween(m, shiftMonth(m, 1)) / daysBetween(start, end)) * 100}%` }}>{fmt(m, m.slice(5, 7) === "01" || m === start ? "MMM yy" : "MMM")}</span>)}</div>
           <div className="relative">
@@ -106,10 +109,10 @@ function Timeline() {
           </div>
         </div>
       </div>
-      <p className="mb-8 flex flex-wrap gap-x-6 gap-y-1 text-sm" aria-hidden>
+      <p className="mb-6 flex flex-wrap gap-x-6 gap-y-1 text-sm" aria-hidden>
         {[["bg-field rotate-45", "Milestone"], ["bg-field", "Project"], ["bg-accent rotate-45", "Completed"], ["bg-danger rotate-45", "Overdue"]].map(([k, l]) => <span key={l} className="flex items-center gap-2"><span className={cx("size-3.5 border-2 border-ink", k)} />{l}</span>)}
       </p>
-      <div className="grid gap-8 xl:grid-cols-2">{groups.map((g) => <Section key={g.title} title={g.title}><ul className="panel divide-y-2 divide-ink">{g.list.map((m) => <WorkRow key={m.id} type="milestone" item={m} showGoal />)}</ul></Section>)}</div>
+      <div className="grid items-start gap-x-6 gap-y-8 @3xl:grid-cols-2">{groups.map((g) => <Section key={g.title} title={g.title}><ul className="panel divide-y-2 divide-ink">{g.list.map((m) => <WorkRow key={m.id} type="milestone" item={m} showGoal />)}</ul></Section>)}</div>
     </>
   );
 }
@@ -129,12 +132,12 @@ function Tasks() {
     { title: "Completed", list: ws.tasks.filter((t) => t.completed_on).sort((a, b) => b.completed_on!.localeCompare(a.completed_on!)) },
   ].filter((g) => g.list.length);
   return (
-    <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <Fit label="Tasks" top={
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <Switcher label="Task view" value={view} onChange={setView} options={[{ value: "list", label: "List" }, { value: "calendar", label: "Calendar" }]} />
         {view === "calendar" && <MonthNav month={month} onChange={setMonth} today={today} />}
-      </div>
-      {view === "list" ? <div className="grid items-start gap-8 xl:grid-cols-2">{groups.map((g) => <Section key={g.title} title={g.title}><ul className="panel divide-y-2 divide-ink">{g.list.map((t) => <WorkRow key={t.id} type="task" item={t} showGoal />)}</ul></Section>)}</div> : (
+      </div>}>
+      {view === "list" ? <div className="grid items-start gap-x-6 gap-y-8 @3xl:grid-cols-2">{groups.map((g) => <Section key={g.title} title={g.title}><ul className="panel divide-y-2 divide-ink">{g.list.map((t) => <WorkRow key={t.id} type="task" item={t} showGoal />)}</ul></Section>)}</div> : (
         <MonthGrid month={month} weekStartsOn={ws.profile.week_starts_on}>{(d, inMonth) => {
           const due = ws.tasks.filter((t) => t.due_date === d);
           return (
@@ -145,6 +148,6 @@ function Tasks() {
           );
         }}</MonthGrid>
       )}
-    </>
+    </Fit>
   );
 }

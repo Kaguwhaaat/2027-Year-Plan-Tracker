@@ -64,11 +64,16 @@ Experimental editorial constructivism with digital brutalism. Tokens live in `sr
   - `skyline.tsx` is decoration and its heights mean nothing; the report's `city.tsx` is real data. Don't swap them.
   - `on-scroll-*` parts need `useBuild` above them (`Builds` on the landing page). Layers that shift as you scroll are plain CSS and simply stay put in browsers without scroll timelines.
   - Anything that keeps moving by itself carries `.loop` inside `[data-stage]`, which needs a pause button. Elsewhere it plays once.
-  - Every everyday page opens with `PageHeader`: a slab, a drawing from `page-art.tsx`, then a strip for its words and buttons. A goal's slab is its category's colour. `Section` titles are ink labels.
+  - Every everyday page opens with `PageHeader`: one slim bar with the title, a short plain-text `intro`, a small drawing from `page-art.tsx` and the page's buttons. Keep `intro` to one line on a phone. A goal's slab is its category's colour. `Section` titles are ink labels.
   - `CheckBox` stamps only a tick the person just made; pass `stamp` for the word. Key it by date where one row shows different days.
   - Only things that open when clicked lean or lift. Map lines draw when the map or a branch opens (`drawLines`), not when panning brings them into view.
   - Charts wait for the reader with `useBuild`; their numbers never change on the way.
   - Pages rendered on the server can't call helpers from `ui.tsx`, such as `cx`. The build doesn't catch this; opening the page does.
+- Everyday pages fit one screen. `components/panes.tsx` does it; the `one:` variant in `globals.css` is a window of at least 64rem by 40rem.
+  - In `one`, the page stays still and each panel scrolls inside itself. Below `lg`, sections are tabs to tap or swipe and the page scrolls. A short, wide or zoomed-in window shows every panel and scrolls as a whole, so nothing is ever trapped. Paper ignores all of it.
+  - `Panes` takes the page's sections. `slot` makes some share one place on a big screen; `always` keeps tabs everywhere. Opened tabs stay in the page so typed text is kept. `Fit` is something fixed above something that scrolls, and `Scroll` is the part that scrolls: it takes keyboard focus only when it can move, and keeps its place when someone goes Back.
+  - Inside a panel use container sizes (`@2xl:`), not window sizes (`md:`). The report is `plain`, because paper needs window sizes.
+  - Analytics keeps its open part in the address (`?part=month`), and older `#month` links still work. A page with no `PageHeader` needs its own top padding.
 - Logo: `Crane` and `Logo` in `src/components/logo.tsx`, where the 7 is a crane lowering the last brick into the 0. It takes the text colour around it and has real holes, so it needs no version per background. `icon.svg` is the small version, on a 2-unit grid so it stays sharp at 16px. `apple-icon.png` and `opengraph-image.png` are pictures of the same shapes: redraw them if the logo changes.
 - Signature: "2027" drawn in 365 bricks, one per day.
 - Works from 375px up, by keyboard, and with reduced motion. Never rely on colour alone.
@@ -107,6 +112,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 - `tests/reflections.test.ts`: search, filters, grouping, form limits.
 - `tests/reports.test.ts`: periods, streaks inside a period, totals that must agree, story slides, guesses, reflections offered.
 - `tests/story.test.ts`: the city adds up to the report, the tune, slide length.
+- `tests/panes.test.ts`: which tab a key or a swipe moves to.
 - `tests/theme.test.ts`: contrast in every scheme and mode, 4,096 mixes of someone's own colours, item colours, the saved choice.
 - `tests/csp.test.ts`: the security policy.
 - `tests/forms.test.tsx`: forms stay locked until the page is ready, so passwords never reach the address.
@@ -134,7 +140,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 | 12A Motion and brutalist style: landing page, buttons, menu, loading, sign-in | Built, no database change |
 | 12B The same for Overview, goals, tracker, map and the other pages | Built, no database change |
 | 13 Own colour scheme, any colour for items, logo | Colours built. `20270104000000_own_scheme.sql` has to be run on the live database; until then a mixed scheme stays on the device. Logo: the crane, chosen by the owner, is in place everywhere |
-| 14 Everyday pages fit one screen: panels scroll on desktop, tabs on phones, slimmer headers | Agreed in outline, not started |
+| 14 Everyday pages fit one screen: panels scroll on desktop, tabs on phones, slimmer headers | Built, no database change |
 | 15 Livelier, interactive Analytics | Agreed in outline, not started |
 | 16 3D view of the Year Map, beside Canvas and List | Agreed in outline, not started |
 

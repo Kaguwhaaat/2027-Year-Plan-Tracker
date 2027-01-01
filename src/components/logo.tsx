@@ -17,11 +17,11 @@ export function Crane({ className, brick = "var(--accent)" }: { className?: stri
 }
 
 /** The crane beside the name. `large` is for pages with room to spare. */
-export function Logo({ href = "/", className, large }: { href?: string; className?: string; large?: boolean }) {
+export function Logo({ href = "/", className, large, small }: { href?: string; className?: string; large?: boolean; small?: boolean }) {
   return (
     <Link href={href} className={`crane inline-flex items-end ${large ? "gap-3.5" : "gap-2.5"} ${className ?? ""}`}>
-      <Crane className={large ? "w-28 sm:w-36" : "w-24"} />
-      <span className={`display ${large ? "text-lg sm:text-[1.375rem]" : "text-[0.9375rem]"} leading-[1.06]!`}>
+      <Crane className={large ? "w-28 sm:w-36" : small ? "w-16" : "w-24"} />
+      <span className={`display ${large ? "text-lg sm:text-[1.375rem]" : small ? "text-[0.625rem]" : "text-[0.9375rem]"} leading-[1.06]!`}>
         <span className="sr-only">2027: </span><span className="block">The year </span><span className="block">under </span><span className="block">construction</span>
       </span>
     </Link>
