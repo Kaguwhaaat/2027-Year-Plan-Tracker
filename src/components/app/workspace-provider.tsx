@@ -8,6 +8,8 @@ import { backend, LOCAL_KEY, nextBatch } from "@/lib/data/backend";
 import { todayIn } from "@/lib/dates";
 import { applyOps, invertPatches, type Op } from "@/lib/ops";
 import type { ISODate, Workspace } from "@/lib/types";
+import { readTheme } from "@/lib/theme";
+import { applyTheme } from "../theme";
 import { Button } from "../ui";
 import { Stamp } from "./stamp";
 
@@ -116,6 +118,17 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
+  // The account's look wins over whatever this device last showed.
+  const { theme_mode: mode, theme_scheme: scheme } = ws?.profile ?? {};
+  useEffect(() => {
+    if (mode === undefined) return;
+    const show = () => applyTheme(readTheme(mode, scheme));
+    show();
+    const device = window.matchMedia("(prefers-color-scheme: dark)");
+    device.addEventListener("change", show);
+    return () => device.removeEventListener("change", show);
+  }, [mode, scheme]);
+
   // Stamp awards as soon as the records justify them.
   useEffect(() => {
     if (!ws || latest.current !== ws) return;
@@ -167,7 +180,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     <Context value={value}>
       {children}
       {sync === "error" && (
-        <div role="alert" className="fixed inset-x-0 top-0 z-50 flex flex-wrap items-center gap-3 border-b-2 border-ink bg-yellow px-4 py-2">
+        <div role="alert" className="fixed inset-x-0 top-0 z-50 flex flex-wrap items-center gap-3 border-b-2 border-ink bg-accent px-4 py-2">
           <strong className="mr-auto">Your latest changes aren&apos;t saved yet.</strong>
           <Button size="sm" onClick={flush}>Save again</Button>
           <Button size="sm" variant="outline" onClick={() => { queue.current = []; setSync("saved"); void load(); }}>
@@ -177,11 +190,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       )}
       <div aria-live="polite" className="pointer-events-none fixed print:hidden bottom-20 right-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2 lg:bottom-6 lg:right-6">
         {toasts.map((t) => (
-          <div key={t.id} className="rise pointer-events-auto flex items-center gap-3 border-2 border-ink bg-ink px-4 py-3 text-paper">
+          <div key={t.id} className="rise pointer-events-auto flex items-center gap-3 border-2 border-ink bg-coal px-4 py-3 text-paper">
             {t.award && <Stamp id={t.award} unlocked className="size-16 shrink-0" />}
             <p className="flex-1">{t.award ? <>Award unlocked<br /><strong>{t.text}</strong></> : t.text}</p>
             {t.undo && (
-              <button className="font-semibold text-yellow underline underline-offset-4" onClick={() => { t.undo!(); dismiss(t.id); }}>Undo</button>
+              <button className="font-semibold text-accent underline underline-offset-4" onClick={() => { t.undo!(); dismiss(t.id); }}>Undo</button>
             )}
           </div>
         ))}
@@ -195,7 +208,7 @@ export function LoadingScreen() {
     <div role="status" className="grid min-h-dvh place-items-center">
       <div>
         <div className="flex gap-1" aria-hidden>
-          {[0, 1, 2, 3, 4].map((i) => <span key={i} className="lay h-4 w-9 bg-red" style={{ animationDelay: `${i * 120}ms` }} />)}
+          {[0, 1, 2, 3, 4].map((i) => <span key={i} className="lay h-4 w-9 bg-mark" style={{ animationDelay: `${i * 120}ms` }} />)}
         </div>
         <p className="mt-3">Opening your plan</p>
       </div>

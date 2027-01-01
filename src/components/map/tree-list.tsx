@@ -2,6 +2,7 @@
 
 import { ChevronDown, ChevronRight } from "lucide-react";
 import type { TreeNode } from "@/lib/hierarchy";
+import { hue } from "@/lib/theme";
 import { cx, Empty, Tag } from "../ui";
 import type { MapModel } from "./model";
 
@@ -21,8 +22,8 @@ export function TreeList({ model, selected, onSelect, onToggle }: { model: MapMo
         const open = kids.some((k) => shown.has(k.key));
         return (
           <li key={n.key} className="py-1">
-            <div className={cx("flex items-stretch border-2 border-ink", selected === n.key ? "bg-yellow" : "bg-panel", model.filtering && !model.matches(n) && "opacity-60")}>
-              <span className="w-3 shrink-0" style={{ background: model.color(n) }} aria-hidden />
+            <div className={cx("flex items-stretch border-2 border-ink", selected === n.key ? "bg-accent" : "bg-panel", model.filtering && !model.matches(n) && "opacity-60")}>
+              <span className="w-3 shrink-0" style={{ background: hue(model.color(n)) }} aria-hidden />
               {kids.length > 0 ? (
                 <button className="grid w-10 shrink-0 place-items-center hover:bg-shade" aria-expanded={open} aria-label={`${open ? "Collapse" : "Expand"} ${d.title}`} onClick={() => onToggle(n)}>
                   {open ? <ChevronDown className="size-5" /> : <ChevronRight className="size-5" />}

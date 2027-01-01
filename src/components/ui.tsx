@@ -8,13 +8,14 @@ import {
 } from "react";
 import type { z } from "@/lib/zod";
 import type { Progress } from "@/lib/progress";
+import { hue } from "@/lib/theme";
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
 const VARIANT = {
-  primary: "bg-red text-white border-ink hover:bg-red-deep",
-  ink: "bg-ink text-paper border-ink hover:bg-red-deep",
-  yellow: "bg-yellow text-ink border-ink hover:bg-ink hover:text-yellow",
+  primary: "bg-main text-white border-ink hover:bg-main-deep",
+  ink: "bg-ink text-paper border-ink hover:bg-main-deep",
+  accent: "bg-accent text-ink border-ink hover:bg-ink hover:text-accent",
   outline: "bg-transparent text-ink border-ink hover:bg-ink hover:text-paper",
   ghost: "border-transparent hover:border-ink",
 };
@@ -52,7 +53,7 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
       onCancel={(e) => { if (e.target !== e.currentTarget) return; e.preventDefault(); onClose(); }}
       className={cx("rise m-auto max-h-[92dvh] w-[calc(100vw-1.5rem)] overflow-y-auto border-3 border-ink bg-paper p-0 text-ink", wide ? "max-w-2xl" : "max-w-lg")}
     >
-      <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b-2 border-ink bg-yellow px-5 py-2.5">
+      <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b-2 border-ink bg-accent px-5 py-2.5">
         <h2 id={id} className="display text-2xl">{title}</h2>
         <IconButton label="Close" onClick={onClose}><X /></IconButton>
       </div>
@@ -118,7 +119,7 @@ export function Form<S extends z.ZodType>({ schema, onValid, children, className
       }}
     >
       <Errors value={errors}>
-        {errors.form && <p role="alert" className="border-2 border-red bg-panel px-3 py-2 font-medium text-red-deep">{errors.form}</p>}
+        {errors.form && <p role="alert" className="border-2 border-main bg-panel px-3 py-2 font-medium text-danger-ink">{errors.form}</p>}
         <fieldset disabled={busy || !ready} className="contents">{children}</fieldset>
       </Errors>
     </form></div>
@@ -132,7 +133,7 @@ function Field({ label, name, hint, className, children }: FieldProps & { childr
     <div className={className}>
       <label htmlFor={id} className="mb-1 block text-sm font-semibold">{label}</label>
       {children({ id, name, "aria-invalid": Boolean(error), "aria-describedby": error || hint ? `${id}-d` : undefined })}
-      {(error || hint) && <p id={`${id}-d`} className={cx("mt-1 text-sm", error ? "font-medium text-red-deep" : "text-muted")}>{error ?? hint}</p>}
+      {(error || hint) && <p id={`${id}-d`} className={cx("mt-1 text-sm", error ? "font-medium text-danger-ink" : "text-muted")}>{error ?? hint}</p>}
     </div>
   );
 }
@@ -151,10 +152,9 @@ export function SelectField({ label, name, hint, className, options, ...p }: Fie
 }
 
 export const COLORS = [
-  { value: "#D52B26", label: "Red" }, { value: "#171717", label: "Black" }, { value: "#E9B83F", label: "Yellow" },
+  { value: "#D52B26", label: "Red" }, { value: "#171717", label: "Ink" }, { value: "#E9B83F", label: "Yellow" },
   { value: "#7A1512", label: "Oxide" }, { value: "#8A6A12", label: "Ochre" }, { value: "#6B6355", label: "Concrete" },
 ];
-export const inkOn = (hex: string) => (hex.toUpperCase() === "#E9B83F" ? "#171717" : "#FFFFFF");
 export function ColorField({ label, name, value, inherit }: { label: string; name: string; value?: string | null; inherit?: string }) {
   const opts = inherit ? [{ value: "", label: inherit }, ...COLORS] : COLORS;
   return (
@@ -162,7 +162,7 @@ export function ColorField({ label, name, value, inherit }: { label: string; nam
       <legend className="mb-1 text-sm font-semibold">{label}</legend>
       <div className="flex flex-wrap gap-2">
         {opts.map((c) => (
-          <label key={c.value} title={c.label} className="grid size-10 cursor-pointer place-items-center border-2 border-ink has-checked:outline-3 has-checked:outline-offset-2 has-checked:outline-ink has-focus-visible:outline-3 has-focus-visible:outline-red" style={{ background: c.value || "var(--color-panel)" }}>
+          <label key={c.value} title={c.label} className="grid size-10 cursor-pointer place-items-center border-2 border-ink has-checked:outline-3 has-checked:outline-offset-2 has-checked:outline-ink has-focus-visible:outline-3 has-focus-visible:outline-mark" style={{ background: c.value ? hue(c.value) : "var(--panel)" }}>
             <input type="radio" name={name} value={c.value} defaultChecked={(value ?? "") === c.value} className="sr-only" aria-label={c.label} />
             {!c.value && <span aria-hidden className="text-xs">Auto</span>}
           </label>
@@ -175,8 +175,8 @@ export function ColorField({ label, name, value, inherit }: { label: string; nam
 export function ProgressBar({ percent, label }: { percent: number | null; label: string }) {
   return (
     <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent ?? undefined}
-      aria-valuetext={percent === null ? "Nothing to measure yet" : `${percent}%`} className="hatch h-4 border-2 border-ink bg-white">
-      <div className={cx("h-full transition-[width] duration-300", percent === 100 ? "bg-yellow" : "bg-red")} style={{ width: `${percent ?? 0}%` }} />
+      aria-valuetext={percent === null ? "Nothing to measure yet" : `${percent}%`} className="hatch h-4 border-2 border-ink bg-field">
+      <div className={cx("h-full transition-[width] duration-300", percent === 100 ? "bg-accent" : "bg-mark")} style={{ width: `${percent ?? 0}%` }} />
     </div>
   );
 }
@@ -185,14 +185,14 @@ export function ProgressReadout({ p, title }: { p: Progress; title: string }) {
     <div>
       <div className="mb-1.5 flex items-end justify-between gap-3">
         <span className="display text-3xl">{p.percent === null ? "No data" : `${p.percent}%`}{p.percent !== null && <span className="ml-1.5 font-sans text-sm normal-case">{p.word}</span>}</span>
-        <span className="data text-right">{p.detail}{p.over > 0 && <strong className="ml-2 bg-yellow px-1">+{Math.round(p.over * 100) / 100} extra</strong>}</span>
+        <span className="data text-right">{p.detail}{p.over > 0 && <strong className="ml-2 bg-accent px-1">+{Math.round(p.over * 100) / 100} extra</strong>}</span>
       </div>
       <ProgressBar percent={p.percent} label={`${title}: ${p.word}`} />
     </div>
   );
 }
 export function Tag({ children, tone = "plain" }: { children: ReactNode; tone?: "plain" | "ink" | "yellow" | "red" }) {
-  const t = { plain: "border-ink", ink: "border-ink bg-ink text-paper", yellow: "border-ink bg-yellow", red: "border-red bg-red text-white" }[tone];
+  const t = { plain: "border-ink", ink: "border-ink bg-ink text-paper", yellow: "border-ink bg-accent", red: "border-danger bg-danger text-white" }[tone];
   return <span className={cx("data inline-flex items-center border-[1.5px] px-1.5 leading-5 whitespace-nowrap", t)}>{children}</span>;
 }
 export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
@@ -209,8 +209,8 @@ export function Empty({ title, children, action }: { title: string; children: Re
 export function CheckBox({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
   return (
     <button type="button" role="checkbox" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)}
-      className={cx("grid size-9 shrink-0 place-items-center border-2 border-ink transition-colors disabled:opacity-40", checked ? "bg-yellow" : "bg-white hover:bg-shade")}>
-      <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="#171717" strokeWidth="4" strokeLinecap="square" aria-hidden>
+      className={cx("grid size-9 shrink-0 place-items-center border-2 border-ink transition-colors disabled:opacity-40", checked ? "bg-accent" : "bg-field hover:bg-shade")}>
+      <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="var(--ink)" strokeWidth="4" strokeLinecap="square" aria-hidden>
         <path d="M5 13l5 5L19 7" pathLength={1} strokeDasharray={1} strokeDashoffset={checked ? 0 : 1} className="transition-[stroke-dashoffset] duration-200" opacity={checked ? 1 : 0} />
       </svg>
     </button>

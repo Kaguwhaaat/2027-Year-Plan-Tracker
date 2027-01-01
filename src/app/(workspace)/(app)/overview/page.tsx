@@ -62,7 +62,7 @@ export default function Overview() {
                 : `Day ${dayNo} of 365. ${laid} ${laid === 1 ? "brick" : "bricks"} laid. Each day you record something adds one.`}
           </p>
         </section>
-        <dl className="on-ink grid grid-cols-2 content-stretch bg-ink sm:grid-cols-3 text-paper xl:col-span-5">
+        <dl className="on-ink grid grid-cols-2 content-stretch bg-coal sm:grid-cols-3 text-paper xl:col-span-5">
           <Stat n={active.length} label="Active goals" href="/goals" />
           <Stat n={ws.goals.filter((g) => g.status === "completed").length} label="Completed goals" href="/goals?status=completed" />
           <Stat n={soon.length} label="Milestones in the next 30 days" href="/goals?tab=timeline" />
@@ -73,7 +73,7 @@ export default function Overview() {
 
         {ws.profile.priorities.length > 0 && (
           <ol aria-label="Your priorities" className="flex flex-wrap items-baseline gap-x-10 gap-y-2 xl:col-span-12">
-            {ws.profile.priorities.map((p, i) => <li key={i} className="flex items-baseline gap-3"><span className="display text-4xl text-red" aria-hidden>{i + 1}</span><span className="text-xl font-semibold">{p}</span></li>)}
+            {ws.profile.priorities.map((p, i) => <li key={i} className="flex items-baseline gap-3"><span className="display text-4xl text-mark" aria-hidden>{i + 1}</span><span className="text-xl font-semibold">{p}</span></li>)}
           </ol>
         )}
 
@@ -115,9 +115,9 @@ export default function Overview() {
 const rank = (p: string) => ["high", "medium", "low"].indexOf(p);
 function Stat({ n, label, href }: { n: number; label: string; href: string }) {
   return (
-    <div className="relative flex flex-col-reverse justify-end gap-1 border border-[#3a3733] p-4 transition-colors hover:bg-[#2c2b29] sm:p-5">
+    <div className="relative flex flex-col-reverse justify-end gap-1 border border-(--edge) p-4 transition-colors hover:bg-(--lift) sm:p-5">
       <dt><Link href={href} className="after:absolute after:inset-0">{label}</Link></dt>
-      <dd className="display text-5xl text-yellow">{n}</dd>
+      <dd className="display text-5xl text-accent">{n}</dd>
     </div>
   );
 }

@@ -37,7 +37,7 @@ export function Tracker() {
       {!ws.habits.length && !tasks.length ? (
         <Empty title="No habits yet" action={<Button onClick={() => c.create("habit")}>Add habit</Button>}>Pick something small that supports a goal. Choose the days it should happen, and only those days will count.</Empty>
       ) : (
-        <div className="grid gap-12">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-12">
           <Section title={day === today ? "Today" : fmt(day, "EEEE d MMMM")} action={
             <div className="flex items-center gap-1">
               {day !== today && <Button size="sm" variant="outline" onClick={() => setPicked(null)}>Back to today</Button>}
@@ -50,8 +50,8 @@ export function Tracker() {
                 const done = due.filter((x) => x.logs.get(d)?.completed).length;
                 return (
                   <button key={d} disabled={d > today} aria-pressed={d === day} aria-label={`${fmt(d, "EEEE d MMMM")}, ${done} of ${due.length} done`} onClick={() => pick(d)}
-                    className={cx("grid justify-items-center border-ink py-2.5 -outline-offset-4 not-last:border-r-2 disabled:text-muted", d === day ? "bg-yellow" : "enabled:hover:bg-shade")}>
-                    <span className="data">{fmt(d, "EEE")}</span><span className={cx("display text-2xl sm:text-3xl", d === today && "underline decoration-red decoration-4 underline-offset-4")}>{Number(d.slice(8))}</span>
+                    className={cx("grid justify-items-center border-ink py-2.5 -outline-offset-4 not-last:border-r-2 disabled:text-muted", d === day ? "bg-accent" : "enabled:hover:bg-shade")}>
+                    <span className="data">{fmt(d, "EEE")}</span><span className={cx("display text-2xl sm:text-3xl", d === today && "underline decoration-mark decoration-4 underline-offset-4")}>{Number(d.slice(8))}</span>
                     <span className="data mt-1">{d <= today && due.length ? `${done}/${due.length}` : "\u00a0"}</span>
                   </button>
                 );
@@ -63,12 +63,12 @@ export function Tracker() {
                 {tasks.map((t) => <WorkRow key={t.id} type="task" item={t} showGoal actions={false} />)}
               </ul>
             ) : <p className="panel border-t-0! p-5">Nothing scheduled {day === today ? "today" : "that day"}. Rest days don&apos;t break a streak.</p>}
-            {onDay.length > 0 && doneCount === onDay.length && <p className="mt-3 inline-block bg-yellow px-3 py-1.5 font-semibold">Every habit planned for {day === today ? "today" : "this day"} is done.</p>}
+            {onDay.length > 0 && doneCount === onDay.length && <p className="mt-3 inline-block bg-accent px-3 py-1.5 font-semibold">Every habit planned for {day === today ? "today" : "this day"} is done.</p>}
           </Section>
 
           {ws.habits.length > 0 && <Section title="Habit records" action={<Switcher label="Habit status" value={show} onChange={setShow} options={[{ value: "active", label: "Active" }, { value: "paused", label: "Paused" }, { value: "archived", label: "Archived" }]} />}>
             {current ? (
-              <div className="grid gap-6 xl:grid-cols-[20rem_minmax(0,1fr)]">
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[20rem_minmax(0,1fr)]">
                 <ul className="panel self-start divide-y-2 divide-ink">
                   {list.map((d) => {
                     const s = habitStats(d, today);
@@ -128,8 +128,8 @@ function HabitRecord({ d }: { d: HabitData }) {
               <button key={day} disabled={day > today || day < h.start_date} aria-pressed={Boolean(done)} aria-label={`${fmt(day)}: ${state}`} title={`${relativeDay(day, today)}: ${state}${log?.value ? `, ${log.value}` : ""}${log?.note ? `. ${log.note}` : ""}`}
                 onClick={() => commit(logHabit(ws, h, day, done ? { completed: false, value: null } : { completed: true }, today))}
                 className={cx("data relative aspect-[5/3] min-h-10 border-r-2 border-b-2 border-ink p-1 text-left align-top -outline-offset-4", !inMonth && "opacity-45",
-                  done ? "bg-yellow" : due ? "bg-white enabled:hover:bg-shade" : "hatch", day === today && "font-bold underline")}>
-                {Number(day.slice(8))}{missed && <span aria-hidden className="absolute right-1.5 bottom-0.5 text-base leading-none font-bold text-red-deep">×</span>}
+                  done ? "bg-accent" : due ? "bg-field enabled:hover:bg-shade" : "hatch", day === today && "font-bold underline")}>
+                {Number(day.slice(8))}{missed && <span aria-hidden className="absolute right-1.5 bottom-0.5 text-base leading-none font-bold text-danger-ink">×</span>}
               </button>
             );
           }}</MonthGrid>

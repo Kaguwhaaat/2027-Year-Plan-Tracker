@@ -8,9 +8,11 @@ import { backend, LOCAL_KEY } from "@/lib/data/backend";
 import type { Op } from "@/lib/ops";
 import { PROGRESS_LABEL } from "@/lib/progress";
 import { TABLES, type ProgressType } from "@/lib/types";
+import { hue } from "@/lib/theme";
 import { useWorkspace } from "./app/workspace-provider";
 import { PasswordForm } from "./auth-form";
 import { useComposer } from "./forms/composer";
+import { ThemePicker } from "./theme";
 import { Button, ButtonLink, Confirm, Form, IconButton, PageHeader, SelectField, TextField } from "./ui";
 
 const schema = z.object({
@@ -48,6 +50,7 @@ export function SettingsView() {
     <>
       <PageHeader title="Settings" />
       <div className="grid max-w-5xl gap-12">
+        <Row title="Look"><ThemePicker /></Row>
         <Row title="You and your year">
           <Form schema={schema} className="@md:grid-cols-2" onValid={({ p1, p2, p3, ...v }) => commit([{ t: "profile", patch: { ...v, priorities: [p1, p2, p3].filter(Boolean) } }], { message: "Settings saved" })}>
             <TextField className="@md:col-span-2" label="Your name" name="display_name" defaultValue={p.display_name} />
@@ -60,7 +63,7 @@ export function SettingsView() {
         </Row>
         <Row title="Categories">
           {ws.categories.length > 0 && <ul className="panel mb-4 divide-y-2 divide-ink">{ws.categories.map((x) => (
-            <li key={x.id} className="flex items-center gap-3 p-2 pl-3"><span className="size-6 border-2 border-ink" style={{ background: x.color }} aria-hidden /><span className="min-w-0 flex-1 truncate font-medium">{x.name}</span>
+            <li key={x.id} className="flex items-center gap-3 p-2 pl-3"><span className="size-6 border-2 border-ink" style={{ background: hue(x.color) }} aria-hidden /><span className="min-w-0 flex-1 truncate font-medium">{x.name}</span>
               <IconButton label={`Edit ${x.name}`} onClick={() => c.edit({ type: "category", id: x.id })}><Pencil className="size-4" /></IconButton><IconButton label={`Delete ${x.name}`} onClick={() => c.remove({ type: "category", id: x.id })}><Trash2 className="size-4" /></IconButton></li>
           ))}</ul>}
           <Button variant="outline" onClick={() => c.create("category")}><Plus className="size-4" />Category</Button>
@@ -69,7 +72,7 @@ export function SettingsView() {
         <Row title="Setup"><p className="mb-4">Go back through priorities, categories, first goals and habits. Nothing you&apos;ve added will be replaced.</p><ButtonLink variant="outline" href="/onboarding">Open setup</ButtonLink></Row>
         <Row title="Your data">
           <p className="mb-4">{backend.mode === "local" ? "Your plan is stored in this browser only. Download a copy before clearing browser data." : "Your plan is private to your account."}</p>
-          <div className="flex flex-wrap gap-3"><Button variant="outline" onClick={download}>Download my data</Button><Button variant="outline" className="text-red-deep" onClick={() => setReset(true)}>Delete my plan</Button></div>
+          <div className="flex flex-wrap gap-3"><Button variant="outline" onClick={download}>Download my data</Button><Button variant="outline" className="text-danger-ink" onClick={() => setReset(true)}>Delete my plan</Button></div>
         </Row>
       </div>
       {reset && <Confirm title="Delete your whole plan?" action="Delete my plan" onClose={() => setReset(false)} onConfirm={erase}

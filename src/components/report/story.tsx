@@ -18,8 +18,8 @@ import { Barcode, Checker, CountUp, Cross, Echo, Halftone, Ticker } from "./post
 
 /** Colours follow the running order, so two neighbours never match. `bar` stands out on its own ground; `ink` and `lit` print the city. */
 const TONES = [
-  { ground: "bg-red text-white", bar: "#F2EBDD", ink: "#171717", lit: "#F2EBDD" }, { ground: "bg-ink text-paper", bar: "#E9B83F", ink: "#D52B26", lit: "#F2EBDD" },
-  { ground: "bg-yellow text-ink", bar: "#D52B26", ink: "#171717", lit: "#F2EBDD" }, { ground: "bg-paper text-ink", bar: "#D52B26", ink: "#171717", lit: "#D52B26" },
+  { ground: "bg-main text-white", bar: "var(--chalk)", ink: "var(--coal)", lit: "var(--chalk)" }, { ground: "bg-ink text-paper", bar: "var(--accent)", ink: "var(--main)", lit: "var(--chalk)" },
+  { ground: "bg-accent text-ink", bar: "var(--main)", ink: "var(--coal)", lit: "var(--chalk)" }, { ground: "bg-paper text-ink", bar: "var(--main)", ink: "var(--coal)", lit: "var(--main)" },
 ];
 type Tone = (typeof TONES)[number];
 const VIEWS = {
@@ -83,7 +83,7 @@ export function Story({ r, notes, days, name, onClose, onSave }: Props) {
       onKeyDown={(e) => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); if (e.key.toLowerCase() === "m" && !e.ctrlKey && !e.metaKey) toggleSound(); }}
       onPointerDown={(e) => { start.current = e.pointerType === "mouse" ? null : e.clientX; }}
       onPointerUp={(e) => { const d = start.current === null ? 0 : e.clientX - start.current; start.current = null; if (Math.abs(d) > 60) go(d < 0 ? 1 : -1); }}
-      className={cx("m-0 h-dvh max-h-none w-screen max-w-none touch-pan-y flex-col overflow-hidden p-0 open:flex", tone.ground, i % TONES.length === 1 && "on-ink")}>
+      className={cx("poster m-0 h-dvh max-h-none w-screen max-w-none touch-pan-y flex-col overflow-hidden p-0 open:flex", tone.ground, i % TONES.length === 1 && "on-ink")}>
       <div className="relative z-10 border-b-4 border-current px-4 pt-3 pb-1 sm:px-6">
         <div className="flex gap-1" aria-hidden>{slides.map((x, n) => (
           <span key={x} className="h-2.5 flex-1 border-2 border-current"><span key={`${i}${running}`} className={cx("block h-full origin-left bg-current", n > i && "scale-x-0", n === i && running && "story-fill")} style={n === i && running ? { animationDuration: `${SLIDE_SECONDS}s` } : undefined} /></span>
@@ -106,7 +106,7 @@ export function Story({ r, notes, days, name, onClose, onSave }: Props) {
         <div key={key} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`} aria-live={running ? "off" : "polite"} className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
           <Slide k={key} {...{ r, notes, days, name, tone, plan }} moving={playing} />
           {last && <div className="relative flex flex-wrap gap-3 px-5 pb-6 sm:px-10">
-            <Button variant="yellow" onClick={onSave}>Save as PDF</Button>
+            <Button variant="accent" onClick={onSave}>Save as PDF</Button>
             <Button variant="ink" onClick={() => setI(0)}>Play again</Button>
           </div>}
         </div>
@@ -165,7 +165,7 @@ function Slide({ k, r, notes, days, name, tone, plan, moving }: { k: SlideKey; t
       {other && <p className="mt-3 text-lg">Longest by the week: <strong>{other.habit.name}</strong>, {countUnits(other.streak, "week")} in a row.</p>}
     </Body>; }
     case "busiest": return r.busiest && <>
-      <Sun className="-right-[18%] h-[38%] text-red max-lg:-top-[10%] lg:-bottom-[12%] lg:h-[85%]" />
+      <Sun className="-right-[18%] h-[38%] text-main max-lg:-top-[10%] lg:-bottom-[12%] lg:h-[85%]" />
       <Body><p className="text-xl font-bold sm:text-3xl">{r.busiest.ties === 1 ? "Your busiest day" : "The most you did in one day"}</p>
         <h2 className="display mt-3 text-[clamp(4rem,19vw,min(14rem,24dvh))] leading-[0.86]">{(r.busiest.ties === 1 ? fmt(r.busiest.date, "EEEE,d MMMM") : `${r.busiest.count},things`).split(",").map((w, n) => <span key={w} className="slam block w-max max-w-full origin-left" style={land(n * 2)}>{w} </span>)}</h2>
         <Say i={4}>{r.busiest.ties === 1 ? `${plural(r.busiest.count, "thing")} done in one day.` : `You reached it on ${r.busiest.ties} days, first on ${fmt(r.busiest.date, "d MMMM")}.`}</Say><SourceTag source="Calculated" className="mt-3" /></Body>

@@ -13,6 +13,7 @@ import { resolvePositions, type XY } from "@/lib/layout";
 import { chooseView, mapView, PHONE } from "@/lib/map-view";
 import type { Op } from "@/lib/ops";
 import type { MapSettings } from "@/lib/types";
+import { hue } from "@/lib/theme";
 import { useWorkspace } from "../app/workspace-provider";
 import { useComposer } from "../forms/composer";
 import { Button, cx, IconButton, Modal, Switcher } from "../ui";
@@ -199,14 +200,14 @@ function Canvas({ model, selected, onSelect, onConnect, saveSettings, toggle, ti
         onPaneClick={() => { onSelect(null); setEdge(null); }}
         onConnect={(x: Connection) => x.source !== x.target && onConnect(x.source, x.target)}
         isValidConnection={(x) => x.source !== x.target}
-        connectionMode={ConnectionMode.Loose} connectionLineStyle={{ stroke: "#171717", strokeWidth: 3 }} connectionRadius={36}
+        connectionMode={ConnectionMode.Loose} connectionLineStyle={{ stroke: "var(--ink)", strokeWidth: 3 }} connectionRadius={36}
         deleteKeyCode={null} selectionKeyCode={null} multiSelectionKeyCode={null}
         minZoom={0.1} maxZoom={2} onlyRenderVisibleElements
         defaultViewport={start ?? { x: 0, y: 0, zoom: 0.8 }} fitView={!start} fitViewOptions={{ padding: "8%", maxZoom: 1 }}
         forceColorMode="light" className="bg-paper!"
       >
-        {s.showGrid !== false && <Background color="#c9bda5" gap={28} size={2} />}
-        <MiniMap pannable zoomable position="bottom-left" className="hidden! border-2! border-ink! bg-panel! md:block!" nodeColor={(n) => (n.id === "year" ? "#D52B26" : ((n.data as { color?: string }).color ?? "#171717"))} maskColor="rgb(23 23 23 / 0.12)" ariaLabel="Map overview" />
+        {s.showGrid !== false && <Background color="var(--line)" gap={28} size={2} />}
+        <MiniMap pannable zoomable position="bottom-left" className="hidden! border-2! border-ink! bg-panel! md:block!" nodeColor={(n) => (n.id === "year" ? "var(--main)" : hue((n.data as { color?: string }).color ?? "#171717"))} maskColor="color-mix(in srgb, var(--ink) 14%, transparent)" ariaLabel="Map overview" />
       </ReactFlow>
       <div className="absolute top-3 left-3 z-10 grid border-2 border-ink bg-panel" role="toolbar" aria-label="Map controls">
         <IconButton label="Zoom in" onClick={() => flow.zoomIn({ duration: 150 })}><ZoomIn className="size-5" /></IconButton>
@@ -257,7 +258,7 @@ function ConnectDialog({ model, pair: [a, b], onClose }: { model: MapModel; pair
     <Modal title="Connect these" onClose={onClose}>
       {options.length ? (
         <ul className="grid gap-3">{options.map((o) => (
-          <li key={o.text}><button className="panel w-full p-4 text-left hover:bg-yellow" onClick={() => { commit(o.ops, { message: o.done, undo: o.ops[0].t === "patch" }); onClose(); }}>
+          <li key={o.text}><button className="panel w-full p-4 text-left hover:bg-accent" onClick={() => { commit(o.ops, { message: o.done, undo: o.ops[0].t === "patch" }); onClose(); }}>
             <strong className="block">{o.text}</strong>{o.hint}</button></li>
         ))}</ul>
       ) : <p>{[...new Set(reasons)].join(" ")}</p>}

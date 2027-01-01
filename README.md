@@ -18,7 +18,7 @@ Open http://localhost:3000. With no Supabase keys the app runs in **browser-only
 ## Connect Supabase
 
 1. Create a project at supabase.com.
-2. In the SQL editor, run each file in `supabase/migrations` once, in filename order, on the empty project. They create the tables, constraints, triggers and row-level security policies.
+2. In the SQL editor, run each file in `supabase/migrations` once, in filename order, on the empty project. They create the tables, constraints, triggers and row-level security policies. When an update adds a file, run just that one.
 3. Copy `.env.example` to `.env.local` and fill in the project URL and **publishable** key. Never use the secret or service-role key here: these values reach the browser.
 4. Under Authentication > URL Configuration, set the Site URL to your address and add these redirect URLs:
    - `http://localhost:3000/auth/confirm**`

@@ -7,6 +7,7 @@ import { goalOf } from "@/lib/hierarchy";
 import { monthEnd, monthStats, periodStats, progressOn, recordedYears, yearMonths, type CategoryRow, type PeriodStats, type TimelineItem, type UnitMap } from "@/lib/numbers";
 import { num } from "@/lib/progress";
 import { PLAN_YEAR, type ISODate, type Workspace } from "@/lib/types";
+import { hue } from "@/lib/theme";
 import { YearWall } from "../year-wall";
 import { shiftMonth } from "../month-grid";
 import { Button, cx, Empty, Switcher } from "../ui";
@@ -29,7 +30,7 @@ function StatsTable({ caption, first, rows }: { caption: string; first: string; 
             <th scope="row" className={cx("sticky left-0 bg-panel p-3", !r.strong && "font-semibold")}>{r.head}</th>
             {!r.stats ? <td colSpan={COLUMNS.length} className="data p-3 text-muted">Not yet</td> : COLUMNS.map((c) => {
               const v = r.stats![c.key];
-              if (c.key === "things") return <td key={c.key} className="data min-w-40 p-3"><span className="flex items-center gap-3"><span className="w-10 text-right">{v}</span>{!r.strong && <span aria-hidden className="h-3 bg-red" style={{ width: `${(Number(v) / max) * 6}rem` }} />}</span></td>;
+              if (c.key === "things") return <td key={c.key} className="data min-w-40 p-3"><span className="flex items-center gap-3"><span className="w-10 text-right">{v}</span>{!r.strong && <span aria-hidden className="h-3 bg-mark" style={{ width: `${(Number(v) / max) * 6}rem` }} />}</span></td>;
               return <td key={c.key} className="data p-3 text-right">{v === null ? <span className="text-muted">Nothing due</span> : c.show(v)}</td>;
             })}
           </tr>
@@ -43,7 +44,7 @@ export function Categories({ rows }: { rows: CategoryRow[] }) {
   if (!rows.length) return <Empty title="No categories to compare">Add a category on the Year Map, then connect goals to it.</Empty>;
   return <StatsTable caption="Work recorded in each category" first="Category" rows={rows.map((r) => ({
     id: r.id, stats: r.stats,
-    head: <span className="flex items-start gap-3"><span aria-hidden className={cx("mt-1 size-4 shrink-0 border-2 border-ink", r.id === "none" && "hatch")} style={{ backgroundColor: r.color }} /><span>{r.name}<span className="data block font-normal text-muted">{r.total ? `${r.done} of ${r.total} ${r.total === 1 ? "goal" : "goals"} complete` : "No goals"}</span></span></span>,
+    head: <span className="flex items-start gap-3"><span aria-hidden className={cx("mt-1 size-4 shrink-0 border-2 border-ink", r.id === "none" && "hatch")} style={{ backgroundColor: hue(r.color) }} /><span>{r.name}<span className="data block font-normal text-muted">{r.total ? `${r.done} of ${r.total} ${r.total === 1 ? "goal" : "goals"} complete` : "No goals"}</span></span></span>,
   }))} />;
 }
 
@@ -65,12 +66,12 @@ export function Milestones({ items, ws, today }: { items: TimelineItem[]; ws: Wo
         const marker = start + i === cut;
         return (
           <li key={item.m.id}>
-            {marker && <p className="relative -left-1 mb-2 inline-block bg-yellow px-3 py-1 font-bold">Today, {fmt(today, "d MMM")}</p>}
+            {marker && <p className="relative -left-1 mb-2 inline-block bg-accent px-3 py-1 font-bold">Today, {fmt(today, "d MMM")}</p>}
             <div className="relative grid gap-x-6 gap-y-0.5 pb-4 pl-7 sm:grid-cols-[8.5rem_minmax(0,1fr)_auto]">
-              <span aria-hidden className={cx("absolute top-0.5 -left-[13px] grid size-[22px] place-items-center border-2 border-ink text-sm leading-none font-bold", item.state === "done" ? "bg-yellow" : item.state === "overdue" ? "bg-red text-white" : "bg-paper", item.state === "undated" && "border-dashed")}>{item.state === "done" ? "✓" : item.state === "overdue" ? "!" : ""}</span>
+              <span aria-hidden className={cx("absolute top-0.5 -left-[13px] grid size-[22px] place-items-center border-2 border-ink text-sm leading-none font-bold", item.state === "done" ? "bg-accent" : item.state === "overdue" ? "bg-danger text-white" : "bg-paper", item.state === "undated" && "border-dashed")}>{item.state === "done" ? "✓" : item.state === "overdue" ? "!" : ""}</span>
               <span className="data pt-0.5">{item.date ? fmt(item.date) : "No date"}</span>
               <span className="min-w-0"><strong className="break-words">{item.m.title}</strong>{goal && <Link href={`/goals/${goal.id}`} className="block text-muted hover:underline">{goal.title}</Link>}</span>
-              <span className={cx("sm:text-right", item.state === "overdue" && "font-semibold text-red-deep")}>{STATE[item.state]}{item.date && item.state !== "done" && daysBetween(today, item.date) < 14 && <span className="data block font-normal">{relativeDay(item.date, today)}</span>}</span>
+              <span className={cx("sm:text-right", item.state === "overdue" && "font-semibold text-danger-ink")}>{STATE[item.state]}{item.date && item.state !== "done" && daysBetween(today, item.date) < 14 && <span className="data block font-normal">{relativeDay(item.date, today)}</span>}</span>
             </div>
           </li>
         );

@@ -35,8 +35,8 @@ function Frame({ title, intro, children }: { title: string; intro?: ReactNode; c
     </>
   );
 }
-const linkClass = "font-semibold underline decoration-2 underline-offset-4 hover:text-red-deep";
-const Sent = ({ children }: { children: ReactNode }) => <p role="status" className="border-2 border-ink bg-yellow p-4 font-medium">{children}</p>;
+const linkClass = "font-semibold underline decoration-2 underline-offset-4 hover:text-mark-ink";
+const Sent = ({ children }: { children: ReactNode }) => <p role="status" className="border-2 border-ink bg-accent p-4 font-medium">{children}</p>;
 
 export function LocalStart() {
   const router = useRouter();
@@ -68,7 +68,7 @@ export function LoginForm() {
   const q = useSearchParams();
   if (!hasSupabase) return <LocalStart />;
   return (
-    <Frame title="Log in" intro={q.get("error") === "link" ? <p role="alert" className="border-2 border-red bg-panel p-3">That email link has expired or was already used. If you were confirming your account, try logging in. If you were resetting your password, ask for a new link below.</p> : undefined}>
+    <Frame title="Log in" intro={q.get("error") === "link" ? <p role="alert" className="border-2 border-danger bg-panel p-3">That email link has expired or was already used. If you were confirming your account, try logging in. If you were resetting your password, ask for a new link below.</p> : undefined}>
       <Form schema={loginSchema} onValid={async (v) => {
         const { error } = await supabase().auth.signInWithPassword(v);
         if (error) return explain(error);

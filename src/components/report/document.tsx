@@ -28,15 +28,15 @@ export function ReportDocument({ r, notes, today, days, name }: { r: Report; not
   const plan = cityPlan(days, p);
   return (
     <article className="report grid grid-cols-[minmax(0,1fr)] gap-12 print:gap-8">
-      <header className="relative overflow-hidden border-8 border-ink bg-red text-white">
+      <header className="poster relative overflow-hidden border-8 border-ink bg-main text-white">
         <div className="flex items-center justify-between gap-4 border-b-8 border-ink bg-ink px-4 py-2 sm:px-6"><p className="font-semibold">{name ? `${name}: ` : ""}The year under construction</p><Cross className="shrink-0" /></div>
         <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] print:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
           <div className="relative z-10 min-w-0 p-4 sm:p-6">
             <h2 className="display text-[clamp(4.5rem,21vw,11rem)] leading-[0.86] md:text-[clamp(5rem,10vw,10rem)] print:text-[8.5rem]">{p.label.split(" ").map((w) => <span key={w} className="block w-max">{w} </span>)}</h2>
-            <p className="mt-5 flex w-fit flex-wrap items-center gap-3 bg-ink px-2 py-1 text-lg">{p.state === "so far" && <strong className="bg-yellow px-2 text-ink">So far</strong>}<span>{spanText(p)}</span></p>
+            <p className="mt-5 flex w-fit flex-wrap items-center gap-3 bg-ink px-2 py-1 text-lg">{p.state === "so far" && <strong className="bg-accent px-2 text-ink">So far</strong>}<span>{spanText(p)}</span></p>
           </div>
           <figure className="relative flex min-w-0 flex-col justify-end border-ink max-md:border-t-8 md:border-l-8 print:border-t-0 print:border-l-8">
-            <City still plan={plan} view={VIEW} ink="#171717" lit="#F2EBDD" width={440} height={330} label={`A city of concrete towers. ${cityCaption(p)}`} className="block h-full min-h-64 w-full object-cover" />
+            <City still plan={plan} view={VIEW} ink="var(--coal)" lit="var(--chalk)" width={440} height={330} label={`A city of concrete towers. ${cityCaption(p)}`} className="block h-full min-h-64 w-full object-cover" />
             <figcaption className="bg-ink px-3 py-1.5 text-sm">{cityCaption(p)}</figcaption>
           </figure>
         </div>
@@ -54,7 +54,7 @@ export function ReportDocument({ r, notes, today, days, name }: { r: Report; not
       </Chapter>
 
       <Chapter title={word === "year" ? "Month by month" : "Week by week"} source="Calculated">
-        <Columns data={r.activity} bar="#D52B26" label={`Things done in each ${word === "year" ? "month" : "week"}`} className="h-52 break-inside-avoid print:h-40" />
+        <Columns data={r.activity} bar="var(--mark)" label={`Things done in each ${word === "year" ? "month" : "week"}`} className="h-52 break-inside-avoid print:h-40" />
         <p className="mt-4 max-w-prose">{[peak, r.busiest && (r.busiest.ties === 1 ? `The busiest day was ${fmt(r.busiest.date, "EEEE d MMMM")}, with ${r.busiest.count} things done.` : `The most done in one day was ${r.busiest.count}, reached on ${r.busiest.ties} days.`)].filter(Boolean).join(" ")}</p>
       </Chapter>
 
@@ -82,7 +82,7 @@ export function ReportDocument({ r, notes, today, days, name }: { r: Report; not
       </Chapter>
 
       {r.categories.length > 0 && <Chapter title="Progress by category" source="Calculated">
-        <Bars bar="#D52B26" rows={r.categories.map((c) => ({ id: c.id, value: c.stats.things, shown: `${num(c.stats.things)} done`, label: <>{c.name}<span className="data block font-normal text-muted">{c.total ? `${c.done} of ${c.total} ${c.total === 1 ? "goal" : "goals"} complete as of today` : "Not tied to a goal"}</span></> }))} />
+        <Bars bar="var(--mark)" rows={r.categories.map((c) => ({ id: c.id, value: c.stats.things, shown: `${num(c.stats.things)} done`, label: <>{c.name}<span className="data block font-normal text-muted">{c.total ? `${c.done} of ${c.total} ${c.total === 1 ? "goal" : "goals"} complete as of today` : "Not tied to a goal"}</span></> }))} />
       </Chapter>}
 
       {r.awards.length > 0 && <Chapter title="Achievements" source="Recorded">
@@ -90,7 +90,7 @@ export function ReportDocument({ r, notes, today, days, name }: { r: Report; not
       </Chapter>}
 
       {notes.length > 0 && <Chapter title="In your words" source="Recorded">
-        <ul className="grid gap-6">{notes.map((n) => <li key={n.id} className="border-l-8 border-yellow pl-4"><p className="data text-muted">{n.date}</p>{n.heading && <h4 className="font-bold">{n.heading}</h4>}<p className="max-w-prose break-words whitespace-pre-wrap">{n.body}</p></li>)}</ul>
+        <ul className="grid gap-6">{notes.map((n) => <li key={n.id} className="border-l-8 border-accent pl-4"><p className="data text-muted">{n.date}</p>{n.heading && <h4 className="font-bold">{n.heading}</h4>}<p className="max-w-prose break-words whitespace-pre-wrap">{n.body}</p></li>)}</ul>
       </Chapter>}
 
       {p.state === "so far" && <p className="border-t-4 border-ink pt-3 font-medium">Drawn up on {fmt(today, "d MMMM yyyy")}, before the {word} was over.</p>}

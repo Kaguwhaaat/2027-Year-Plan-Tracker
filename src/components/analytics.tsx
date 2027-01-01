@@ -9,6 +9,7 @@ import { uid } from "@/lib/actions";
 import { fmt } from "@/lib/dates";
 import { describeSchedule, habitData, habitStats, scheduleOn } from "@/lib/habits";
 import { categoryOf } from "@/lib/hierarchy";
+import { hue } from "@/lib/theme";
 import {
   categoryBreakdown, firstRecord, milestoneTimeline, NO_FILTERS, onlyHabit, periodStats, progressHistory, readFilters, resolveRange, scopeTo, tidyFilters, unitMap, weekdayTotals, weeklyNumbers, writeFilters,
   type NumberFilters, type UnitMap,
@@ -139,7 +140,7 @@ function GoalProgress({ ws, scoped, units, from, to, today, clear }: { ws: Works
     <>
       <div className="grid gap-6">{groups.map((c) => (
         <section key={c.id} aria-label={c.name}>
-          <h3 className="flex items-center gap-3 border-2 border-b-0 border-ink bg-panel px-4 py-2.5 text-lg font-bold"><span aria-hidden className={cx("size-4 border-2 border-ink", c.id === "none" && "hatch")} style={{ backgroundColor: c.color }} />{c.name}<span className="data ml-auto font-normal whitespace-nowrap">{c.goals.filter(({ g }) => g.status === "completed").length} of {c.goals.length} complete</span></h3>
+          <h3 className="flex items-center gap-3 border-2 border-b-0 border-ink bg-panel px-4 py-2.5 text-lg font-bold"><span aria-hidden className={cx("size-4 border-2 border-ink", c.id === "none" && "hatch")} style={{ backgroundColor: hue(c.color) }} />{c.name}<span className="data ml-auto font-normal whitespace-nowrap">{c.goals.filter(({ g }) => g.status === "completed").length} of {c.goals.length} complete</span></h3>
           <ul className="panel divide-y-2 divide-ink">{c.goals.map(({ g, p }) => (
             <li key={g.id} className="grid items-center gap-x-6 gap-y-2 p-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_9rem]">
               <div className="min-w-0"><Link href={`/goals/${g.id}`} className="inline-block py-0.5 font-semibold hover:underline">{g.title}</Link><p className="data text-muted">{g.status === "completed" ? "Completed. " : ""}{PROGRESS_LABEL[g.progress_type]}: {p.detail}</p></div>

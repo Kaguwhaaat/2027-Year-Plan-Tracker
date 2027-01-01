@@ -16,7 +16,7 @@ export function YearWall({ days, today, animate, className, tone = "ink", stacke
   const cols = stacked ? 21 : WALL_W;
   const rows = stacked ? WALL_H * 2 + 2 : WALL_H;
   const laid = days ? BRICKS.filter((b) => days.has(b.date)).length : 365;
-  const solid = tone === "red" ? "#F2EBDD" : "#D52B26";
+  const solid = tone === "red" ? "var(--chalk)" : "var(--mark)";
   return (
     <svg viewBox={`-1 -1 ${cols * W + 2} ${rows * H + 2}`} className={className} role="img"
       aria-label={days ? `The year 2027 drawn in 365 bricks. ${laid} ${laid === 1 ? "day has" : "days have"} recorded work.` : "The year 2027 drawn in 365 bricks, one for every day"}>
@@ -25,7 +25,7 @@ export function YearWall({ days, today, animate, className, tone = "ink", stacke
         const now = b.date === today;
         return (
           <rect key={b.date} x={at(b).x * W + GAP / 2} y={at(b).y * H + GAP / 2} width={W - GAP} height={H - GAP}
-            fill={now ? "#E9B83F" : on ? solid : "transparent"} stroke={on || now ? "none" : today && b.date < today ? "#6B6355" : "#A79C86"} strokeWidth={0.8}
+            fill={now ? "var(--accent)" : on ? solid : "transparent"} stroke={on || now ? "none" : today && b.date < today ? "var(--muted)" : "var(--rule)"} strokeWidth={0.8}
             className={animate ? "lay" : undefined} style={animate ? { animationDelay: `${i * 4}ms` } : undefined}>
             {days && <title>{`${fmt(b.date)}: ${now ? "today, " : ""}${days.get(b.date) ?? "nothing"} recorded`}</title>}
           </rect>

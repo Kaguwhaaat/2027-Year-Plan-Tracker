@@ -6,20 +6,20 @@ import { describeSchedule, scheduleOn, type HabitData, type Unit } from "@/lib/h
 import { DAY_LABEL, dayState, monthEnd, windowConsistency, type DayState } from "@/lib/numbers";
 import type { ISODate } from "@/lib/types";
 
-const FILL: Record<DayState, string> = { done: "#E9B83F", missed: "#FFFFFF", off: "url(#hatch)", paused: "#C9BDA5", free: "#FFFFFF", open: "#FFFFFF", outside: "none" };
+const FILL: Record<DayState, string> = { done: "var(--accent)", missed: "var(--field)", off: "url(#hatch)", paused: "var(--line)", free: "var(--field)", open: "var(--field)", outside: "none" };
 /** Each state has its own mark as well as its own fill, so colour is never the only clue. */
 function Cell({ x, y, s, state, hatch, day }: { x: number; y: number; s: number; state: DayState; hatch: string; day?: ISODate }) {
   const c = s / 2;
   return (
     <g data-day={day} transform={`translate(${x} ${y})`}>
-      <rect width={s} height={s} fill={state === "off" ? `url(#${hatch})` : FILL[state]} stroke={state === "off" ? "#C9BDA5" : "#171717"} strokeWidth={state === "done" ? 1.5 : 1} />
-      {state === "missed" && <path d={`M${s * 0.28} ${s * 0.28}L${s * 0.72} ${s * 0.72}M${s * 0.72} ${s * 0.28}L${s * 0.28} ${s * 0.72}`} stroke="#A81D19" strokeWidth={1.8} />}
-      {state === "paused" && <path d={`M${s * 0.38} ${s * 0.28}V${s * 0.72}M${s * 0.62} ${s * 0.28}V${s * 0.72}`} stroke="#171717" strokeWidth={1.4} />}
-      {state === "open" && <circle cx={c} cy={c} r={s * 0.16} fill="#171717" />}
+      <rect width={s} height={s} fill={state === "off" ? `url(#${hatch})` : FILL[state]} stroke={state === "off" ? "var(--line)" : "var(--ink)"} strokeWidth={state === "done" ? 1.5 : 1} />
+      {state === "missed" && <path d={`M${s * 0.28} ${s * 0.28}L${s * 0.72} ${s * 0.72}M${s * 0.72} ${s * 0.28}L${s * 0.28} ${s * 0.72}`} stroke="var(--danger-ink)" strokeWidth={1.8} />}
+      {state === "paused" && <path d={`M${s * 0.38} ${s * 0.28}V${s * 0.72}M${s * 0.62} ${s * 0.28}V${s * 0.72}`} stroke="var(--ink)" strokeWidth={1.4} />}
+      {state === "open" && <circle cx={c} cy={c} r={s * 0.16} fill="var(--ink)" />}
     </g>
   );
 }
-const Hatch = ({ id }: { id: string }) => <defs><pattern id={id} width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V4" stroke="#C9BDA5" strokeWidth="1.4" /></pattern></defs>;
+const Hatch = ({ id }: { id: string }) => <defs><pattern id={id} width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V4" stroke="var(--line)" strokeWidth="1.4" /></pattern></defs>;
 
 export function HeatLegend() {
   const id = useId();
@@ -55,13 +55,13 @@ export function Heatmap({ d, units, from: rangeFrom, to, today, startsOn }: { d:
         <p><strong>{done}</strong> {done === 1 ? "session" : "sessions"}{rate !== null && <>, <strong>{rate}%</strong> consistent</>}</p>
       </div>
       <div className="flex">
-      <svg width={36} height={top + 7 * step} aria-hidden className="shrink-0">{[0, 2, 4].map((i) => <text key={i} x={0} y={top + i * step + s * 0.75} className="data" fill="#5d5548">{fmt(addDays(first, i), "EEE")}</text>)}</svg>
+      <svg width={36} height={top + 7 * step} aria-hidden className="shrink-0">{[0, 2, 4].map((i) => <text key={i} x={0} y={top + i * step + s * 0.75} className="data" fill="var(--muted)">{fmt(addDays(first, i), "EEE")}</text>)}</svg>
       <div ref={toEnd} key={`${from}${to}`} className="min-w-0 overflow-x-auto pb-1" tabIndex={0} role="region" aria-label={`${h.name} calendar`}>
         <svg width={Math.max(2 + weeks * step, 30)} height={top + 7 * step} role="img" className="block"
           aria-label={`${h.name}, ${fmt(from)} to ${fmt(to)}: ${done} done, ${cells.filter((c) => c.state === "missed").length} missed.`}
           onPointerMove={pick} onClick={pick} onPointerLeave={(e) => e.pointerType === "mouse" && setDay(null)}>
           <Hatch id={hatch} />
-          {labels.map((l) => <text key={l.m} x={l.x} y={12} className="data" fill="#5d5548">{fmt(`${l.m}-01`, "MMM")}</text>)}
+          {labels.map((l) => <text key={l.m} x={l.x} y={12} className="data" fill="var(--muted)">{fmt(`${l.m}-01`, "MMM")}</text>)}
           {cells.map((c) => c.state !== "outside" && <Cell key={c.x} {...at(c.x)} s={s} state={c.state} hatch={hatch} day={c.x} />)}
         </svg>
       </div>

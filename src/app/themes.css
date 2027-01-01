@@ -1,0 +1,73 @@
+/* Colour schemes. Each names the same roles, so pages never mention a real colour.
+   Fixed in both modes: --main (fills under white text), --accent (fills under --coal text), --coal and --chalk (posters, sidebar).
+   Swapped by dark mode: everything else. tests/theme.test.ts reads this file and checks every pair for contrast. */
+
+/* Screens only, so paper is always light, whatever the screen shows. */
+@custom-variant night {
+  @media screen { &[data-mode="dark"] { @slot; } }
+  @media screen and (prefers-color-scheme: dark) { &[data-mode="auto"] { @slot; } }
+}
+
+:root {
+  color-scheme: light;
+  --halo: transparent;
+  /* Danger means the same thing in every scheme. */
+  --danger: #d52b26; --danger-ink: #a81d19;
+  @variant night {
+    color-scheme: dark;
+    --halo: var(--chalk);
+    --danger-ink: #ff958c;
+    /* Category colours people picked for light paper, adjusted where they'd vanish on a dark page. */
+    --hue-171717: #e6ddcc; --on-171717: #171717;
+    --hue-7a1512: #b23a35;
+    --hue-6b6355: #a3998a; --on-6b6355: #171717;
+  }
+}
+
+:root, [data-scheme="construction"] {
+  --main: #d52b26; --main-deep: #a81d19; --accent: #e9b83f; --coal: #171717; --chalk: #f2ebdd;
+  --ink: #171717; --paper: #f2ebdd; --panel: #fbf7ee; --field: #ffffff; --shade: #e4dac6; --line: #c9bda5; --rule: #a79c86; --muted: #5d5548; --mark: #d52b26; --mark-ink: #a81d19;
+}
+:root[data-scheme="construction"] { @variant night {
+  --coal: #0f0e0d; --ink: #f2ebdd; --paper: #1d1b19; --panel: #272421; --field: #141210; --shade: #38332d; --line: #575047; --rule: #7d7466; --muted: #b8ad9a; --mark: #ef5a50; --mark-ink: #ff958c;
+} }
+
+[data-scheme="blueprint"] {
+  --main: #1f4fbf; --main-deep: #163a8f; --accent: #f5a24a; --coal: #0f1a30; --chalk: #e9eff7;
+  --ink: #0f1a30; --paper: #e9eff7; --panel: #f7fafd; --field: #ffffff; --shade: #d3deec; --line: #aebfd6; --rule: #8197b5; --muted: #475671; --mark: #1f4fbf; --mark-ink: #163a8f;
+}
+:root[data-scheme="blueprint"] { @variant night {
+  --coal: #080e1b; --ink: #e9eff7; --paper: #121c31; --panel: #1a2640; --field: #0c1424; --shade: #27365a; --line: #42547a; --rule: #64779f; --muted: #a9b7cf; --mark: #6f9bff; --mark-ink: #9dbbff;
+} }
+
+[data-scheme="greenhouse"] {
+  --main: #1c6b46; --main-deep: #124a30; --accent: #f2a3b4; --coal: #13201a; --chalk: #edf0e2;
+  --ink: #13201a; --paper: #edf0e2; --panel: #f9faf3; --field: #ffffff; --shade: #dbe2cb; --line: #b9c4a6; --rule: #8d9b7a; --muted: #4b5a4c; --mark: #1c6b46; --mark-ink: #124a30;
+}
+:root[data-scheme="greenhouse"] { @variant night {
+  --coal: #0a120e; --ink: #edf0e2; --paper: #17231c; --panel: #203027; --field: #0f1813; --shade: #2f4237; --line: #4c6153; --rule: #6e8474; --muted: #adbbaa; --mark: #4db37f; --mark-ink: #86d3a9;
+} }
+
+[data-scheme="flyposter"] {
+  --main: #8a1fa0; --main-deep: #631373; --accent: #c8e23c; --coal: #1c1320; --chalk: #f3ecf2;
+  --ink: #1c1320; --paper: #f3ecf2; --panel: #fcf8fb; --field: #ffffff; --shade: #e4d6e4; --line: #c9b3ca; --rule: #a286a4; --muted: #604f63; --mark: #8a1fa0; --mark-ink: #631373;
+}
+:root[data-scheme="flyposter"] { @variant night {
+  --coal: #100a13; --ink: #f3ecf2; --paper: #211826; --panel: #2c2132; --field: #170f1b; --shade: #402f48; --line: #614b69; --rule: #84698d; --muted: #c0aec3; --mark: #d169e6; --mark-ink: #e79cf5;
+} }
+
+/* A fill that carries its own dark text, in both modes. Anything sitting on it is light too. */
+@utility bg-accent {
+  background-color: var(--accent); color: var(--coal);
+  --ink: var(--coal); --muted: var(--coal); --danger-ink: #8c1512; --mark: var(--main); --mark-ink: var(--coal);
+  --paper: var(--chalk); --panel: var(--chalk); --field: #ffffff; --shade: color-mix(in srgb, var(--chalk) 85%, var(--coal));
+}
+/* The sidebar, headers and messages: always dark. */
+@utility bg-coal {
+  background-color: var(--coal);
+  --paper: var(--chalk); --lift: color-mix(in srgb, var(--coal) 88%, var(--chalk)); --edge: color-mix(in srgb, var(--coal) 80%, var(--chalk)); --dim: color-mix(in srgb, var(--coal) 25%, var(--chalk));
+}
+/* The report's posters keep one look in both modes, on screen and on paper. */
+@utility poster {
+  --ink: var(--coal); --paper: var(--chalk); --panel: var(--chalk); --muted: var(--coal); --mark: var(--main); --rule: color-mix(in srgb, var(--coal) 45%, var(--chalk)); --halo: transparent;
+}

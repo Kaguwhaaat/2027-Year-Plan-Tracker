@@ -3,6 +3,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
 import * as act from "@/lib/actions";
 import { applyOps, emptyWorkspace, type Op } from "@/lib/ops";
+import { MODES, SCHEMES } from "@/lib/theme";
 import { TABLES, type Profile, type TableName, type Workspace } from "@/lib/types";
 
 /** Runs the real migrations on real Postgres, with a stand-in for Supabase's auth schema and roles. */
@@ -75,6 +76,20 @@ describe("migration", () => {
   });
 });
 
+describe("the look", () => {
+  it("starts as the original and keeps what its owner picks", async () => {
+    const look = async () => (await db.query("select theme_mode, theme_scheme from public.profiles")).rows;
+    await as(A, async () => {
+      expect(await look()).toEqual([{ theme_mode: "light", theme_scheme: "construction" }]);
+      for (const { value: theme_mode } of MODES) for (const { value: theme_scheme } of SCHEMES) {
+        await db.query("update public.profiles set theme_mode = $1, theme_scheme = $2", [theme_mode, theme_scheme]);
+        expect(await look()).toEqual([{ theme_mode, theme_scheme }]);
+      }
+    });
+    await as(B, async () => expect(await look()).toEqual([{ theme_mode: "light", theme_scheme: "construction" }]));
+  });
+});
+
 describe("row level security", () => {
   it("is on for every table", async () => {
     const { rows } = await db.query<{ relname: string }>(
@@ -142,6 +157,8 @@ describe("constraints", () => {
     await bad("update public.habits set reminder_time = '29:00'");
     await bad("update public.profiles set timezone = 'x; drop table'");
     await bad("update public.profiles set map_settings = jsonb_build_object('x', repeat('a', 5000))");
+    await bad("update public.profiles set theme_mode = 'dim'");
+    await bad("update public.profiles set theme_scheme = 'x; drop table'");
     await bad("insert into public.achievement_unlocks (key, unlocked_on) values ('Not A Key', '2027-01-01')");
   });
 });
