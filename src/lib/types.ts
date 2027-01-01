@@ -31,6 +31,8 @@ export interface Profile {
   /** Missing until the theme update has been run on the database, and in browser-only plans that never chose. */
   theme_mode?: string;
   theme_scheme?: string;
+  /** Someone's own colours, null until they make some. Missing until the own-scheme update has been run. */
+  theme_custom?: string | null;
 }
 export interface MapSettings {
   viewport?: { x: number; y: number; zoom: number };

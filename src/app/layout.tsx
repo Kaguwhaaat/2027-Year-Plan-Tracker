@@ -3,7 +3,7 @@ import { Anton, IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
-import { barColors, THEME_COOKIE, themeFromCookie } from "@/lib/theme";
+import { barColors, ownCss, THEME_COOKIE, themeFromCookie } from "@/lib/theme";
 import "./globals.css";
 
 const anton = Anton({ weight: "400", subsets: ["latin"], variable: "--font-anton" });
@@ -19,9 +19,11 @@ export const generateViewport = async (): Promise<Viewport> => ({ themeColor: ba
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   await connection(); // the security policy needs a new code in every page, so none can be built in advance
-  const { mode, scheme } = await theme();
+  const { mode, scheme, own } = await theme();
   return (
     <html lang="en" data-mode={mode} data-scheme={scheme} className={`${anton.variable} ${grotesk.variable} ${plex.variable}`}>
+      {/* Made only from checked colours. The theme picker rewrites it as someone mixes their own. */}
+      <head><style id="own-colours" dangerouslySetInnerHTML={{ __html: ownCss(own) }} /></head>
       <body>{children}</body>
     </html>
   );

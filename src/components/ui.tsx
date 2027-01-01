@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import {
   createContext, useContext, useId, useLayoutEffect, useRef, useState, useSyncExternalStore,
   type ButtonHTMLAttributes, type ComponentProps, type FormEvent, type ReactNode,
 } from "react";
 import type { z } from "@/lib/zod";
 import type { Progress } from "@/lib/progress";
-import { hue, inkOn } from "@/lib/theme";
+import { hue, inkOn, PALETTE } from "@/lib/theme";
 import { Art, type PageArt } from "./page-art";
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
@@ -152,22 +152,32 @@ export function SelectField({ label, name, hint, className, options, ...p }: Fie
   );
 }
 
-export const COLORS = [
-  { value: "#D52B26", label: "Red" }, { value: "#171717", label: "Ink" }, { value: "#E9B83F", label: "Yellow" },
-  { value: "#7A1512", label: "Oxide" }, { value: "#8A6A12", label: "Ochre" }, { value: "#6B6355", label: "Concrete" },
-];
+const chip = "relative grid size-10 cursor-pointer place-items-center border-2 border-ink has-checked:outline-3 has-checked:outline-offset-2 has-checked:outline-ink has-focus-visible:outline-3 has-focus-visible:outline-mark";
+/** The scheme in use, the palette, or any colour at all. What is saved is the colour itself, so it stays if the scheme changes. */
 export function ColorField({ label, name, value, inherit }: { label: string; name: string; value?: string | null; inherit?: string }) {
-  const opts = inherit ? [{ value: "", label: inherit }, ...COLORS] : COLORS;
+  const [picked, setPicked] = useState((value ?? "").toUpperCase());
+  const [scheme] = useState(() => {
+    const now = getComputedStyle(document.documentElement);
+    return [["--main", "Scheme's main colour"], ["--accent", "Scheme's accent"]].map(([role, title]) => ({ value: now.getPropertyValue(role).trim().toUpperCase(), label: title }));
+  });
+  const ready = [...scheme, ...PALETTE.filter((c) => !scheme.some((s) => s.value === c.value))];
+  const listed = picked === "" || ready.some((c) => c.value === picked);
+  const [mixed, setMixed] = useState(listed ? "#1F8FBF" : picked);
+  const swatch = (v: string, title: string) => (
+    <label key={v || "auto"} title={title} className={chip} style={{ background: v ? hue(v) : "var(--panel)", color: v ? inkOn(v) : undefined }}>
+      <input type="radio" name={name} value={v} checked={picked === v} onChange={() => setPicked(v)} className="sr-only" aria-label={title} />
+      {picked === v ? <Check className="size-5" strokeWidth={3.5} aria-hidden /> : !v && <span aria-hidden className="text-xs">Auto</span>}
+    </label>
+  );
   return (
     <fieldset>
-      <legend className="mb-1 text-sm font-semibold">{label}</legend>
-      <div className="flex flex-wrap gap-2">
-        {opts.map((c) => (
-          <label key={c.value} title={c.label} className="grid size-10 cursor-pointer place-items-center border-2 border-ink has-checked:outline-3 has-checked:outline-offset-2 has-checked:outline-ink has-focus-visible:outline-3 has-focus-visible:outline-mark" style={{ background: c.value ? hue(c.value) : "var(--panel)" }}>
-            <input type="radio" name={name} value={c.value} defaultChecked={(value ?? "") === c.value} className="sr-only" aria-label={c.label} />
-            {!c.value && <span aria-hidden className="text-xs">Auto</span>}
-          </label>
-        ))}
+      <legend className="mb-1.5 text-sm font-semibold">{label}</legend>
+      <div className="flex flex-wrap gap-2">{inherit && swatch("", inherit)}{ready.map((c) => swatch(c.value, c.label))}</div>
+      <div className="mt-3 flex items-center gap-3">
+        <input type="color" aria-label="Mix any colour" value={mixed.toLowerCase()} onChange={(e) => { const v = e.target.value.toUpperCase(); setMixed(v); setPicked(v); }}
+          className={cx("swatch h-10 w-16 border-2 border-ink", !listed && "outline-3 outline-offset-2 outline-ink")} />
+        {!listed && <input type="hidden" name={name} value={picked} />}
+        <p className="text-sm">{listed ? "Or mix any colour" : <>Your own colour, <span className="data">{picked}</span></>}</p>
       </div>
     </fieldset>
   );

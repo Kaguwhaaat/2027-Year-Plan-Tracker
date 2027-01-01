@@ -10,7 +10,7 @@ import { allNewUnlocks, awardRank, readUnlock } from "@/lib/personal-awards";
 import { applyOps, invertPatches, type Op } from "@/lib/ops";
 import type { ISODate, Workspace } from "@/lib/types";
 import { readTheme } from "@/lib/theme";
-import { applyTheme } from "../theme";
+import { applyTheme, deviceTheme, savesOwn } from "../theme";
 import { Button } from "../ui";
 import { Stamp } from "./stamp";
 
@@ -120,15 +120,19 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // The account's look wins over whatever this device last showed.
-  const { theme_mode: mode, theme_scheme: scheme } = ws?.profile ?? {};
+  const { theme_mode: mode, theme_scheme: scheme, theme_custom: own } = ws?.profile ?? {};
   useEffect(() => {
     if (mode === undefined) return;
-    const show = () => applyTheme(readTheme(mode, scheme));
+    const show = () => {
+      const here = deviceTheme();
+      // Until the database can hold someone's own colours, they live on the device and mustn't be painted over.
+      applyTheme(!savesOwn(own) && here.scheme === "custom" ? { ...here, mode: readTheme(mode, scheme).mode } : readTheme(mode, scheme, own));
+    };
     show();
     const device = window.matchMedia("(prefers-color-scheme: dark)");
     device.addEventListener("change", show);
     return () => device.removeEventListener("change", show);
-  }, [mode, scheme]);
+  }, [mode, scheme, own]);
 
   // Stamp awards as soon as the records justify them.
   useEffect(() => {
