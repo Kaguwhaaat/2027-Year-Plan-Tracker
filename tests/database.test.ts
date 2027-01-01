@@ -3,7 +3,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
 import * as act from "@/lib/actions";
 import { applyOps, emptyWorkspace, type Op } from "@/lib/ops";
-import { MODES, SCHEMES } from "@/lib/theme";
+import { MODES, ownToText, SCHEMES, START } from "@/lib/theme";
 import { TABLES, type Profile, type TableName, type Workspace } from "@/lib/types";
 
 /** Runs the real migrations on real Postgres, with a stand-in for Supabase's auth schema and roles. */
@@ -86,6 +86,11 @@ describe("the look", () => {
         expect(await look()).toEqual([{ theme_mode, theme_scheme }]);
       }
     });
+    await as(A, async () => {
+      await db.query("update public.profiles set theme_scheme = 'custom', theme_custom = $1", [ownToText(START.blueprint)]);
+      expect((await db.query("select theme_custom from public.profiles")).rows).toEqual([{ theme_custom: "1f4fbf-f5a24a-e9eff7" }]);
+    });
+    await as(B, async () => expect((await db.query("select theme_custom from public.profiles")).rows).toEqual([{ theme_custom: null }]));
     await as(B, async () => expect(await look()).toEqual([{ theme_mode: "light", theme_scheme: "construction" }]));
   });
 });
@@ -158,6 +163,7 @@ describe("constraints", () => {
     await bad("update public.profiles set timezone = 'x; drop table'");
     await bad("update public.profiles set map_settings = jsonb_build_object('x', repeat('a', 5000))");
     await bad("update public.profiles set theme_mode = 'dim'");
+    await bad("update public.profiles set theme_custom = 'red;}-e9b83f-f2ebdd'");
     await bad("update public.profiles set theme_scheme = 'x; drop table'");
     await bad("insert into public.achievement_unlocks (key, unlocked_on) values ('Not A Key', '2027-01-01')");
   });

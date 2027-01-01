@@ -47,11 +47,14 @@
     width: 100%; min-height: 2.75rem; border: 2px solid var(--ink); background: var(--field); padding: 0.5rem 0.75rem;
     &[aria-invalid="true"] { border-color: var(--danger); }
   }
+  .swatch { padding: 0; cursor: pointer; background: none; &::-webkit-color-swatch-wrapper { padding: 0; } &::-webkit-color-swatch { border: 0; border-radius: 0; } &::-moz-color-swatch { border: 0; border-radius: 0; } }
   .blueprint {
     background-image:
       linear-gradient(var(--shade) 1px, transparent 1px), linear-gradient(90deg, var(--shade) 1px, transparent 1px);
     background-size: 28px 28px;
   }
+  /* The map library insists on light, which would pick the wrong shade of every item colour in dark mode. */
+  .react-flow { color-scheme: inherit !important; }
   .react-flow__attribution { background: var(--panel) !important; a { color: var(--muted) !important; } }
   /* Drafting hatch: the part that isn't built yet. */
   .hatch { background-image: repeating-linear-gradient(135deg, var(--line) 0 1.5px, transparent 1.5px 7px); }
@@ -73,6 +76,11 @@
   .press-deep:hover:not(:disabled, :focus-visible) { box-shadow: 7px 7px 0 var(--ink); }
   .press:active:not(:disabled) { translate: 2px 2px; box-shadow: none; }
   .marker { transition: transform 0.18s steps(5); }
+  /* The logo: point at it and the last brick is lowered into place. */
+  .crane-brick, .crane-cable { transition: transform 0.25s steps(5); }
+  .crane-cable { transform-box: fill-box; transform-origin: top; }
+  .crane:is(:hover, :focus-visible) .crane-brick { transform: translateY(10px); }
+  .crane:is(:hover, :focus-visible) .crane-cable { transform: scaleY(1.46); }
   /* Letters cut out of the page. */
   .hollow { -webkit-text-fill-color: transparent; -webkit-text-stroke: 2px currentColor; }
   .laying { animation: laying 2.2s steps(20) infinite backwards; }

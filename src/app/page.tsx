@@ -24,12 +24,12 @@ export default function Landing() {
   return (
     <Builds className="overflow-x-clip">
       <header className="relative z-20 flex items-center justify-between gap-4 px-5 py-4 sm:px-10">
-        <Logo />
+        <Logo large />
         <nav aria-label="Account" className="flex items-center gap-2 sm:gap-4"><Link href="/login" className="px-2 py-2 font-semibold underline-offset-4 hover:underline lg:text-white">Log in</Link></nav>
       </header>
       <main>
         <div>
-        <section className="relative -mt-20 overflow-clip pt-20">
+        <section className="relative -mt-24 overflow-clip pt-24 sm:-mt-28 sm:pt-28">
           <div className="blueprint absolute inset-0" aria-hidden />
           <div className="absolute inset-0 bg-main max-lg:hidden [clip-path:polygon(72%_0,100%_0,100%_100%,47%_100%)]" aria-hidden><Skyline className="absolute right-0 bottom-0 h-[38%] w-[56%]" /></div>
           <div className="absolute inset-0 bg-coal max-lg:hidden [clip-path:polygon(70.2%_0,71.2%_0,46.2%_100%,45.2%_100%)]" aria-hidden />
@@ -96,7 +96,7 @@ export default function Landing() {
           <div className="lg:-mt-32"><Skyline onView className="block min-h-64 w-full" /></div>
         </section>
       </main>
-      <footer className="flex flex-wrap items-center justify-between gap-6 border-t-4 border-ink px-5 py-8 sm:px-10"><Logo /><p className="font-semibold">Plan. Build. Track. Achieve.</p></footer>
+      <footer className="flex flex-wrap items-center justify-between gap-6 border-t-4 border-ink px-5 py-8 sm:px-10"><Logo large /><p className="font-semibold">Plan. Build. Track. Achieve.</p></footer>
     </Builds>
   );
 }

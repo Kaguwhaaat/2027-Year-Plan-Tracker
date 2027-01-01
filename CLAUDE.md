@@ -55,7 +55,8 @@ Experimental editorial constructivism with digital brutalism. Tokens live in `sr
   - `main` fills under white text; `accent` fills under dark text (`bg-accent` sets that text itself). `mark` is for bars and lines, `mark-ink` for coloured text.
   - `ink`, `paper`, `panel`, `field`, `shade`, `line` and `muted` swap in dark mode. `coal` and `chalk` don't: use `bg-coal text-paper` for slabs that are always dark.
   - `danger` and `danger-ink` mean error, missed or overdue, and stay red in every scheme.
-  - Category colours are the person's own: show them through `hue()` and `inkOn()`. `.poster` keeps report posters the same in both modes, and paper always prints light.
+  - Item colours can be any hex: show them through `hue()` and `inkOn()`, which pick a visible shade and readable text for each mode with `light-dark()`. `PALETTE` is what `ColorField` offers. `.poster` keeps report posters the same in both modes, and paper always prints light.
+- "Your own" scheme is three colours (`theme_custom`). `makeScheme` in `src/lib/theme.ts` works out every role from them and moves any that couldn't be read, using `src/lib/colour.ts`. A new role goes in `ROLES`, `themes.css` and the readability test. The page gets it as the `own-colours` style tag, built only from checked hex codes.
 - The choice is saved on the profile and in a `theme` cookie, so the server sends the right colours first time. If the database lacks the columns, the app keeps it on the device and says so.
 - Anton for display, Space Grotesk for text, IBM Plex Mono for data.
 - Square corners, thick borders, blueprint grid, diagonal hatch for what isn't built yet. No gradients as decoration, no glass effects, no soft shadows, no generic SaaS cards.
@@ -68,6 +69,7 @@ Experimental editorial constructivism with digital brutalism. Tokens live in `sr
   - Only things that open when clicked lean or lift. Map lines draw when the map or a branch opens (`drawLines`), not when panning brings them into view.
   - Charts wait for the reader with `useBuild`; their numbers never change on the way.
   - Pages rendered on the server can't call helpers from `ui.tsx`, such as `cx`. The build doesn't catch this; opening the page does.
+- Logo: `Crane` and `Logo` in `src/components/logo.tsx`, where the 7 is a crane lowering the last brick into the 0. It takes the text colour around it and has real holes, so it needs no version per background. `icon.svg` is the small version, on a 2-unit grid so it stays sharp at 16px. `apple-icon.png` and `opengraph-image.png` are pictures of the same shapes: redraw them if the logo changes.
 - Signature: "2027" drawn in 365 bricks, one per day.
 - Works from 375px up, by keyboard, and with reduced motion. Never rely on colour alone.
 
@@ -105,7 +107,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 - `tests/reflections.test.ts`: search, filters, grouping, form limits.
 - `tests/reports.test.ts`: periods, streaks inside a period, totals that must agree, story slides, guesses, reflections offered.
 - `tests/story.test.ts`: the city adds up to the report, the tune, slide length.
-- `tests/theme.test.ts`: contrast in every scheme and mode, category colours, the saved choice.
+- `tests/theme.test.ts`: contrast in every scheme and mode, 4,096 mixes of someone's own colours, item colours, the saved choice.
 - `tests/csp.test.ts`: the security policy.
 - `tests/forms.test.tsx`: forms stay locked until the page is ready, so passwords never reach the address.
 - `tests/email-links.test.ts`: email links don't depend on the browser that asked for them.
@@ -131,6 +133,10 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 | 11 Interactive story: card pack, reveals, carousel, scroll effects | Built, no database change |
 | 12A Motion and brutalist style: landing page, buttons, menu, loading, sign-in | Built, no database change |
 | 12B The same for Overview, goals, tracker, map and the other pages | Built, no database change |
+| 13 Own colour scheme, any colour for items, logo | Colours built. `20270104000000_own_scheme.sql` has to be run on the live database; until then a mixed scheme stays on the device. Logo: the crane, chosen by the owner, is in place everywhere |
+| 14 Everyday pages fit one screen: panels scroll on desktop, tabs on phones, slimmer headers | Agreed in outline, not started |
+| 15 Livelier, interactive Analytics | Agreed in outline, not started |
+| 16 3D view of the Year Map, beside Canvas and List | Agreed in outline, not started |
 
 ### Decided by the owner for reports
 

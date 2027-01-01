@@ -17,10 +17,6 @@
     color-scheme: dark;
     --halo: var(--chalk);
     --danger-ink: #ff958c;
-    /* Category colours people picked for light paper, adjusted where they'd vanish on a dark page. */
-    --hue-171717: #e6ddcc; --on-171717: #171717;
-    --hue-7a1512: #b23a35;
-    --hue-6b6355: #a3998a; --on-6b6355: #171717;
   }
 }
 
@@ -59,7 +55,7 @@
 /* A fill that carries its own dark text, in both modes. Anything sitting on it is light too. */
 @utility bg-accent {
   background-color: var(--accent); color: var(--coal);
-  --ink: var(--coal); --muted: var(--coal); --danger-ink: #8c1512; --mark: var(--main); --mark-ink: var(--coal);
+  --ink: var(--coal); --muted: var(--coal); --danger-ink: var(--danger-on-accent, #8c1512); --mark: var(--main); --mark-ink: var(--coal);
   --paper: var(--chalk); --panel: var(--chalk); --field: #ffffff; --shade: color-mix(in srgb, var(--chalk) 85%, var(--coal));
 }
 /* The sidebar, headers and messages: always dark. */
