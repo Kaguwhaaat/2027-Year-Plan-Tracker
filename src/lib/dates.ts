@@ -1,11 +1,14 @@
-import { addDays as add, differenceInCalendarDays, format, parseISO, startOfWeek } from "date-fns";
+import { differenceInCalendarDays, format, parseISO, startOfWeek } from "date-fns";
 import type { ISODate } from "./types";
 
 /** Date-only values are plain strings. They are parsed as local calendar days, so no timezone can shift them. */
-export const iso = (d: Date): ISODate => format(d, "yyyy-MM-dd");
-export const addDays = (d: ISODate, n: number): ISODate => iso(add(parseISO(d), n));
+export const iso = (d: Date): ISODate =>
+  `${String(d.getFullYear()).padStart(4, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; // by hand: this runs thousands of times per change
+/** Midnight on this device, `plus` days later. Also by hand, for the same reason. */
+const at = (d: ISODate, plus = 0) => new Date(Number(d.slice(0, 4)), Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10)) + plus);
+export const addDays = (d: ISODate, n: number): ISODate => iso(at(d, n));
 export const daysBetween = (from: ISODate, to: ISODate) => differenceInCalendarDays(parseISO(to), parseISO(from));
-export const weekday = (d: ISODate) => parseISO(d).getDay();
+export const weekday = (d: ISODate) => at(d).getDay();
 export const fmt = (d: ISODate, pattern = "d MMM yyyy") => format(parseISO(d), pattern);
 export const weekStart = (d: ISODate, startsOn = 1): ISODate =>
   iso(startOfWeek(parseISO(d), { weekStartsOn: startsOn as 0 | 1 | 6 }));

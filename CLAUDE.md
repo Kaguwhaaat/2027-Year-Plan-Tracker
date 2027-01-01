@@ -29,7 +29,9 @@ Next.js App Router, React, TypeScript, Tailwind 4, Supabase, React Flow, Rechart
 - Dates are `yyyy-MM-dd` strings in the user's own timezone. Never derive a day from a UTC timestamp or the server clock; use `today` from `useWorkspace()`.
 - Forms use a Zod schema from `src/lib/validation.ts` and the `Form` components in `ui.tsx`. Every limit in a schema has a matching database constraint.
 - Goal percentage, habit consistency, task completion, time and milestones stay separate. Never blend them into one score. No data shows an empty state, not a zero.
-- Achievements are defined in `src/lib/achievements.ts`, measured only from recorded data, and never taken away. Every threshold is in `ACHIEVEMENT_RULES` at the top of that file; wording and progress follow it.
+- Achievements are measured only from recorded data and never taken away. The six certificates are in `src/lib/achievements.ts`. Awards made from the person's own goals, habits, plans and numbers are in `src/lib/personal-awards.ts`. Every threshold is at the top of its file (`ACHIEVEMENT_RULES`, `PERSONAL_RULES`); wording, progress and badges follow it.
+  - A personal award's key holds its number and the record's id. The first line of its stored evidence is its name, so it outlives a renamed or deleted goal: read it with `readUnlock()`.
+  - Progress marks need something that builds up. Habit goals show consistency, so they only have a "finished" award. Nothing rewards writing reflections, because they are optional.
 - The Numbers (`/analytics`) keeps its filters in the address. `src/lib/numbers.ts` reads them, narrows the plan and does every sum. Past progress is worked out against today's plan and its line starts at the first record; the page says so.
 - Reflections (`/reflections`) are rows in `notes`; the questions are `PROMPTS` in `src/lib/reflections.ts`. An entry stores the question it answered, so rewording one never changes past entries. Goal pages show the same entries through `ReflectionEntry`. Monthly reviews are separate (`reflections` table) and stay on The Numbers.
 - Reports (`/reports?period=2027-06` or `2027`) come from `buildReport` in `src/lib/reports.ts`, which reuses the sums in `numbers.ts`. `src/components/report/document.tsx` is the page and the PDF; `story.tsx` is the full-screen version, and a slide exists only when it has something to show. Every figure carries a `SourceTag`. Anything new on screen that isn't part of the report needs `print:hidden`.
@@ -82,8 +84,10 @@ Where this differs from the brief's suggested tables, and why:
 
 Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before calling anything done, then use the feature in a browser at desktop and phone width.
 
+- `tests/dates.test.ts`: day arithmetic across clock changes and leap years.
 - `tests/habits.test.ts`: schedules, streaks, pauses, timezones.
 - `tests/domain.test.ts`: progress, hierarchy, achievements and their thresholds, map view.
+- `tests/personal-awards.test.ts`: when each personal award is earned and isn't, names that last, database limits.
 - `tests/numbers.test.ts`: filters, date ranges, summaries that must add up, heatmap days, progress history, milestone timeline.
 - `tests/reflections.test.ts`: search, filters, grouping, form limits.
 - `tests/reports.test.ts`: periods, streaks inside a period, totals that must agree, story slides, reflections offered.
@@ -108,8 +112,8 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 | 6C Monthly and yearly reports | Built |
 | 7 Polish and deployment | Partly built. Missing: Vercel and an SMTP email service (both need the owner's accounts) |
 | Reports redesign: music, moving visuals, brutalist style | Built from the owner's reference image |
-| 8 Colour schemes, light and dark mode | Built. `20270103000000_theme.sql` still has to be run on the live database |
-| 9 More achievements from the user's own goals, habits, plans and analytics | Agreed, not started |
+| 8 Colour schemes, light and dark mode | Built. `20270103000000_theme.sql` has to be run on the live database for the choice to reach the account |
+| 9 More achievements from the user's own goals, habits, plans and analytics | Built, no database change |
 | 10 Photos and media | Set aside by the owner for now |
 | 11 Interactive story: card pack, reveals, carousel, scroll effects | Agreed, not started |
 

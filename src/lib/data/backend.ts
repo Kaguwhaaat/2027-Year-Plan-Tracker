@@ -103,6 +103,9 @@ export const backend: Backend = hasSupabase ? new SupabaseBackend() : new LocalB
  */
 export function nextBatch(ops: Op[]): number {
   const first = ops[0];
+  // Awards never depend on each other, and a first visit can earn dozens at once.
+  const isAward = (op?: Op) => op?.t === "insert" && op.table === "achievement_unlocks";
+  if (isAward(first)) return Math.min(8, ops.findIndex((op) => !isAward(op)) >>> 0, ops.length);
   if (first?.t !== "patch" && first?.t !== "delete") return Math.min(1, ops.length);
   const seen = new Set<string>();
   for (const op of ops) {

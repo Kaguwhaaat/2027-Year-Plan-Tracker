@@ -1,11 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ACHIEVEMENTS, newUnlocks } from "@/lib/achievements";
 import { uid } from "@/lib/actions";
 import { backend, LOCAL_KEY, nextBatch } from "@/lib/data/backend";
 import { todayIn } from "@/lib/dates";
+import { allNewUnlocks, awardRank, readUnlock } from "@/lib/personal-awards";
 import { applyOps, invertPatches, type Op } from "@/lib/ops";
 import type { ISODate, Workspace } from "@/lib/types";
 import { readTheme } from "@/lib/theme";
@@ -13,7 +14,7 @@ import { applyTheme } from "../theme";
 import { Button } from "../ui";
 import { Stamp } from "./stamp";
 
-export interface Toast { id: string; text: string; undo?: () => void; award?: string }
+export interface Toast { id: string; text: string; undo?: () => void; award?: string; more?: number }
 interface CommitOptions { message?: string; undo?: boolean }
 interface Ctx {
   ws: Workspace;
@@ -132,10 +133,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   // Stamp awards as soon as the records justify them.
   useEffect(() => {
     if (!ws || latest.current !== ws) return;
-    const unlocks = newUnlocks(ws, today);
+    const unlocks = allNewUnlocks(ws, today);
     if (!unlocks.length) return;
     commit(unlocks.map((u) => ({ t: "insert", table: "achievement_unlocks", row: { id: uid(), ...u } })));
-    unlocks.forEach((u) => push({ text: ACHIEVEMENTS.find((a) => a.key === u.key)?.name ?? "", award: u.key }));
+    // A few are named one by one. Many at once share one message.
+    const [top, ...others] = [...unlocks].sort((a, b) => awardRank(a.key) - awardRank(b.key));
+    const news = others.length < 3 ? unlocks : [top];
+    news.forEach((u) => push({ text: readUnlock(u).name, award: u.key, more: news === unlocks ? undefined : others.length }));
   }, [ws, today, commit, push]);
 
   useEffect(() => {
@@ -192,7 +196,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <div key={t.id} className="rise pointer-events-auto flex items-center gap-3 border-2 border-ink bg-coal px-4 py-3 text-paper">
             {t.award && <Stamp id={t.award} unlocked className="size-16 shrink-0" />}
-            <p className="flex-1">{t.award ? <>Award unlocked<br /><strong>{t.text}</strong></> : t.text}</p>
+            <div className="min-w-0 flex-1 break-words">{t.award ? <><p>{t.more ? `${t.more + 1} awards unlocked` : "Award unlocked"}</p><p className="font-bold">{t.text}{t.more && `, and ${t.more} more`}</p>
+              {t.more && <Link href="/achievements" onClick={() => dismiss(t.id)} className="font-semibold text-accent underline underline-offset-4">See them all</Link>}</> : t.text}</div>
             {t.undo && (
               <button className="font-semibold text-accent underline underline-offset-4" onClick={() => { t.undo!(); dismiss(t.id); }}>Undo</button>
             )}

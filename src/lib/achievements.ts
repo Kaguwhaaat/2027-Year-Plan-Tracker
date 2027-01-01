@@ -1,5 +1,5 @@
 import { addDays, daysBetween, fmt, weekStart } from "./dates";
-import { buildRuns, buildUnits, habitData, isScheduled } from "./habits";
+import { buildRuns, habitRecord, isScheduled } from "./habits";
 import type { AchievementUnlock, Goal, ISODate, Milestone, Workspace } from "./types";
 
 /**
@@ -43,7 +43,7 @@ export interface AchievementDef {
 function plannedDays(ws: Workspace, today: ISODate): Set<ISODate> {
   const days = new Set<ISODate>();
   for (const h of ws.habits) {
-    const d = habitData(ws, h);
+    const d = habitRecord(ws, h, today).data;
     for (const l of d.logs.values()) if (l.completed && isScheduled(d, l.log_date)) days.add(l.log_date);
   }
   ws.tasks.forEach((t) => t.completed_on && days.add(t.completed_on));
@@ -84,7 +84,7 @@ export const buildAchievements = (r: AchievementRules): AchievementDef[] => [
       let value = 0;
       let evidence = "";
       for (const h of ws.habits)
-        for (const run of buildRuns(buildUnits(habitData(ws, h), today)).runs) {
+        for (const run of buildRuns(habitRecord(ws, h, today).units).runs) {
           const span = daysBetween(run.start, run.end < today ? run.end : today) + 1;
           const credit = run.length >= r.consistency_builder.minSessions ? span : Math.min(span, r.consistency_builder.days - 1);
           if (credit > value) {

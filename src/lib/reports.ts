@@ -1,7 +1,8 @@
-import { ACHIEVEMENTS, activityByDay } from "./achievements";
+import { activityByDay } from "./achievements";
 import { addDays, fmt, minDate, todayIn } from "./dates";
 import { buildRuns, type Unit, type UnitKind } from "./habits";
 import { categoryBreakdown, monthEnd, monthStats, NO_FILTERS, periodStats, progressOn, recordedYears, unitMap, weekdayTotals, weeklyNumbers, windowConsistency, yearMonths, type CategoryRow, type PeriodStats } from "./numbers";
+import { awardRank, readUnlock } from "./personal-awards";
 import { newestFirst } from "./reflections";
 import type { Goal, Habit, ISODate, Milestone, Workspace } from "./types";
 
@@ -77,7 +78,8 @@ export function buildReport(ws: Workspace, p: Period, today: ISODate): Report {
   const busy = days.filter(([, n]) => n === top);
 
   const goalsAdded = byDate(ws.goals, (g) => todayIn(ws.profile.timezone, new Date(g.created_at)));
-  const awards = byDate(ws.achievement_unlocks, (a) => a.unlocked_on).map((a) => ({ key: a.key, name: ACHIEVEMENTS.find((x) => x.key === a.key)?.name ?? a.key, date: a.unlocked_on, evidence: a.evidence }));
+  const awards = byDate(ws.achievement_unlocks, (a) => a.unlocked_on).sort((a, b) => awardRank(a.key) - awardRank(b.key) || a.unlocked_on.localeCompare(b.unlocked_on))
+    .map((a) => ({ key: a.key, date: a.unlocked_on, name: readUnlock(a).name, evidence: readUnlock(a).detail }));
   return {
     period: p, stats, goalsAdded, awards, habits,
     goalsCompleted: byDate(ws.goals, (g) => g.completed_on),

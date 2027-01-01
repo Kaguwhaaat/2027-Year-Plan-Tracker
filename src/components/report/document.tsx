@@ -86,7 +86,7 @@ export function ReportDocument({ r, notes, today, days, name }: { r: Report; not
       </Chapter>}
 
       {r.awards.length > 0 && <Chapter title="Achievements" source="Recorded">
-        <ul className="grid gap-5 md:grid-cols-2 print:grid-cols-2">{r.awards.map((a) => <li key={a.key} className="flex break-inside-avoid gap-4"><Stamp id={a.key} unlocked className="size-20 shrink-0" /><div className="min-w-0"><h4 className="text-lg font-bold">{a.name}</h4><p className="data text-muted">Unlocked {fmt(a.date)}</p><p className="break-words">{a.evidence}</p></div></li>)}</ul>
+        <ul className="grid gap-5 md:grid-cols-2 print:grid-cols-2">{r.awards.map((a) => <li key={a.key} className="flex break-inside-avoid gap-4"><Stamp id={a.key} unlocked className="size-20 shrink-0" /><div className="min-w-0"><h4 className="text-lg font-bold break-words">{a.name}</h4><p className="data text-muted">Unlocked {fmt(a.date)}</p><p className="break-words">{a.evidence}</p></div></li>)}</ul>
       </Chapter>}
 
       {notes.length > 0 && <Chapter title="In your words" source="Recorded">
