@@ -1,19 +1,20 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Pause, Play, Volume2, VolumeX, X } from "lucide-react";
 import { cityCaption, cityPlan, type Tower } from "@/lib/city";
 import { fmt } from "@/lib/dates";
 import { countUnits } from "@/lib/habits";
 import { num } from "@/lib/progress";
-import { storySlides, type Report, type ReportNote, type SlideKey, type Source } from "@/lib/reports";
+import { storyGuess, storySlides, type Guess, type Report, type ReportNote, type SlideKey, type Source } from "@/lib/reports";
 import { riff, SLIDE_SECONDS } from "@/lib/score";
 import type { ISODate } from "@/lib/types";
-import { Stamp } from "../app/stamp";
 import { Button, cx, IconButton } from "../ui";
 import { City, type View } from "./city";
 import { Soundtrack } from "./music";
 import { Bars, BrickPile, Columns, peakText, plural, SourceTag, spanText } from "./parts";
+import { CardPack, Cards, GoalCarousel, GuessSlide, Verdict } from "./play";
+import { Body, land, Say, Tag, Title } from "./slide-parts";
 import { Barcode, Checker, CountUp, Cross, Echo, Halftone, Ticker } from "./poster";
 
 /** Colours follow the running order, so two neighbours never match. `bar` stands out on its own ground; `ink` and `lit` print the city. */
@@ -26,8 +27,6 @@ const VIEWS = {
   cover: { angle: 0.45, pitch: 0.34, distance: 11, x: 0.12, y: 0.2 }, things: { angle: 2.2, pitch: 0.55, distance: 12, x: 0.12, y: 0.12 }, summary: { angle: 0.8, pitch: 0.95, distance: 12 },
 } satisfies Record<string, View>;
 const SOUND_KEY = "story-sound";
-const BEAT = 227; // half a beat, in milliseconds: the gap between things landing
-const land = (i: number): CSSProperties => ({ animationDelay: `${i * BEAT}ms` });
 
 interface Props { r: Report; notes: ReportNote[]; days: Map<ISODate, number>; name: string; onClose: () => void; onSave: () => void }
 
@@ -44,8 +43,19 @@ export function Story({ r, notes, days, name, onClose, onSave }: Props) {
   const [sound, setSound] = useState(() => localStorage.getItem(SOUND_KEY) !== "off");
   const key = slides[i];
   const last = i === slides.length - 1;
-  const running = playing && !last && key !== "words"; // reading your own words takes as long as it takes
-  const go = (n: number) => setI((now) => Math.max(0, Math.min(slides.length - 1, now + n)));
+  // What has been opened, and the choice made: a guess, "" for none, or "hand" for a pack torn by the reader.
+  const [opened, setOpened] = useState<Partial<Record<SlideKey, string>>>({});
+  const [held, setHeld] = useState(false); // the reader is busy with something on this slide
+  const guess = useMemo(() => storyGuess(r, key), [r, key]);
+  const closed = (guess !== null || key === "awards") && opened[key] === undefined;
+  const running = playing && !last && !held && key !== "words"; // reading your own words takes as long as it takes
+  const open = (choice: string, hold = false) => {
+    setOpened((was) => ({ ...was, [key]: choice }));
+    setHeld(hold);
+    ref.current?.querySelector<HTMLElement>("[data-next]")?.focus();
+  };
+  const go = (n: number) => { setHeld(false); setI((now) => Math.max(0, Math.min(slides.length - 1, now + n))); };
+  const again = () => { setOpened({}); setHeld(false); setI(0); };
   const toggleSound = () => { localStorage.setItem(SOUND_KEY, sound ? "off" : "on"); setSound(!sound); };
 
   useLayoutEffect(() => {
@@ -58,9 +68,10 @@ export function Story({ r, notes, days, name, onClose, onSave }: Props) {
   }, []);
   useEffect(() => {
     if (!running) return;
-    const t = setTimeout(() => setI((n) => n + 1), SLIDE_SECONDS * 1000);
+    // Left alone, something closed opens first, then the story moves on.
+    const t = setTimeout(() => (closed ? setOpened((was) => ({ ...was, [key]: "" })) : setI((n) => n + 1)), SLIDE_SECONDS * 1000);
     return () => clearTimeout(t);
-  }, [i, running]);
+  }, [i, key, running, closed]);
   useEffect(() => {
     const music = (track.current = new Soundtrack(tune));
     return () => music.close();
@@ -68,7 +79,7 @@ export function Story({ r, notes, days, name, onClose, onSave }: Props) {
   useEffect(() => {
     if (sound && playing) track.current?.cut(key, !running);
     else track.current?.hush();
-  }, [key, running, playing, sound, tune]);
+  }, [key, closed, running, playing, sound, tune]);
   useEffect(() => {
     const away = () => { if (document.hidden) setPlaying(false); };
     document.addEventListener("visibilitychange", away);
@@ -86,7 +97,7 @@ export function Story({ r, notes, days, name, onClose, onSave }: Props) {
       className={cx("poster m-0 h-dvh max-h-none w-screen max-w-none touch-pan-y flex-col overflow-hidden p-0 open:flex", tone.ground, i % TONES.length === 1 && "on-ink")}>
       <div className="relative z-10 border-b-4 border-current px-4 pt-3 pb-1 sm:px-6">
         <div className="flex gap-1" aria-hidden>{slides.map((x, n) => (
-          <span key={x} className="h-2.5 flex-1 border-2 border-current"><span key={`${i}${running}`} className={cx("block h-full origin-left bg-current", n > i && "scale-x-0", n === i && running && "story-fill")} style={n === i && running ? { animationDuration: `${SLIDE_SECONDS}s` } : undefined} /></span>
+          <span key={x} className="h-2.5 flex-1 border-2 border-current"><span key={`${i}${running}${closed}`} className={cx("block h-full origin-left bg-current", n > i && "scale-x-0", n === i && running && "story-fill")} style={n === i && running ? { animationDuration: `${SLIDE_SECONDS}s` } : undefined} /></span>
         ))}</div>
         <div className="mt-1 flex items-center justify-between gap-3">
           <p className="data font-semibold">{p.label}{p.state === "so far" && ", so far"}</p>
@@ -103,11 +114,11 @@ export function Story({ r, notes, days, name, onClose, onSave }: Props) {
           <span className="display text-6xl whitespace-nowrap [writing-mode:vertical-rl] rotate-180">{p.label}</span>
           <Cross className="size-9 shrink-0" />
         </div>
-        <div key={key} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`} aria-live={running ? "off" : "polite"} className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
-          <Slide k={key} {...{ r, notes, days, name, tone, plan }} moving={playing} />
+        <div key={`${key}${closed}`} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`} aria-live={running ? "off" : "polite"} className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
+          <Slide k={key} {...{ r, notes, days, name, tone, plan, guess, closed, held, running, open }} choice={opened[key]} moving={playing} onHold={setHeld} onHit={() => track.current?.hit()} />
           {last && <div className="relative flex flex-wrap gap-3 px-5 pb-6 sm:px-10">
             <Button variant="accent" onClick={onSave}>Save as PDF</Button>
-            <Button variant="ink" onClick={() => setI(0)}>Play again</Button>
+            <Button variant="ink" onClick={again}>Play again</Button>
           </div>}
         </div>
       </div>
@@ -121,20 +132,18 @@ export function Story({ r, notes, days, name, onClose, onSave }: Props) {
   );
 }
 
-const Title = ({ children, source }: { children: ReactNode; source?: Source }) => <div className="mb-6"><h2 className="display slam origin-left text-[clamp(3.25rem,13vw,min(9rem,15dvh))] leading-[0.88] break-words">{children}</h2>{source && <SourceTag source={source} className="mt-3" />}</div>;
-const Say = ({ children, i = 2 }: { children: ReactNode; i?: number }) => <p className="cut mt-4 max-w-2xl text-xl font-bold break-words sm:text-3xl" style={land(i)}>{children}</p>;
-/** Small print that sits on top of a picture keeps a solid ground of its own. */
-const Tag = ({ children }: { children: ReactNode }) => <p className="w-fit bg-ink px-2 py-1 font-semibold text-paper">{children}</p>;
-const Body = ({ children, className }: { children: ReactNode; className?: string }) => <div className={cx("relative my-auto px-5 py-6 sm:px-10", className)}>{children}</div>;
 const Row = ({ i, children, lead }: { i: number; children: ReactNode; lead?: ReactNode }) => <li className="drop flex items-baseline gap-4 border-b-4 border-current py-2" style={land(i + 1)}>{lead}{children}</li>;
 const Sun = ({ className }: { className: string }) => <div aria-hidden className="absolute inset-0 overflow-hidden"><Halftone className={cx("loop spin absolute max-w-none", className)} /></div>;
 const BIG = "text-[clamp(7rem,34vw,min(20rem,42dvh))]";
 
-function Slide({ k, r, notes, days, name, tone, plan, moving }: { k: SlideKey; tone: Tone; plan: Tower[]; moving: boolean } & Omit<Props, "onClose" | "onSave">) {
+interface Touch { guess: Guess | null; choice: string | undefined; closed: boolean; held: boolean; running: boolean; open: (choice: string, hold?: boolean) => void; onHold: (on: boolean) => void; onHit: () => void }
+function Slide({ k, r, notes, days, name, tone, plan, moving, guess, choice, closed, held, running, open, onHold, onHit }: { k: SlideKey; tone: Tone; plan: Tower[]; moving: boolean } & Touch & Omit<Props, "onClose" | "onSave">) {
   const { stats: s, period: p } = r;
   const word = p.kind;
   const rest = (n: number, max: number) => n > max && <p className="mt-4 font-bold">And {n - max} more in the full report.</p>;
   const city = (view: View, className: string) => <City plan={plan} view={view} ink={tone.ink} lit={tone.lit} moving={moving} label={`A city of concrete towers. ${cityCaption(p)}`} className={cx("absolute", className)} />;
+  if (guess && closed) return <GuessSlide guess={guess} onAnswer={open} />;
+  const told = <Verdict guess={guess} choice={choice} />;
   switch (k) {
     case "cover": return <div className="relative flex min-h-full flex-col justify-between gap-6 px-5 py-6 sm:px-10">
       {city(VIEWS.cover, "inset-0 size-full object-cover")}
@@ -149,11 +158,11 @@ function Slide({ k, r, notes, days, name, tone, plan, moving }: { k: SlideKey; t
       <Body className="max-md:mt-0 md:mr-auto"><Echo text={num(s.things)} className={cx(BIG, "mt-[0.5em]")}><CountUp to={s.things} /></Echo>
         <div className="mt-5 grid gap-1"><Tag>{s.things === 1 ? "thing" : "things"} done, on {plural(s.activeDays, "day")}</Tag><div className="w-fit bg-ink px-2 py-1 text-paper"><SourceTag source="Calculated" /></div></div></Body>
     </>;
-    case "activity": return <Body className="w-full">
+    case "activity": return <Body className="w-full">{told}
       <Title source="Calculated">How it stacked up</Title>
       <Columns tall data={r.activity} bar={tone.bar} label={`Things done in each ${word === "year" ? "month" : "week"}`} className="h-[36dvh]" />{peakText(r) && <Say i={6}>{peakText(r)}</Say>}
     </Body>;
-    case "habits": { const top = r.habits.filter((h) => h.sessions > 0); return <Body className="w-full">
+    case "habits": { const top = r.habits.filter((h) => h.sessions > 0); return <Body className="w-full">{told}
       <Title source="Recorded">{top.length > 1 ? "Your top habits" : "Your habit"}</Title>
       <ol>{top.slice(0, 5).map((h, n) => <Row key={h.habit.id} i={n} lead={<span aria-hidden className="display w-10 shrink-0 text-5xl sm:w-14 sm:text-6xl">{n + 1}</span>}><span className="min-w-0 flex-1 text-xl font-bold break-words sm:text-3xl">{h.habit.name}</span><span className="data shrink-0 font-semibold">{countUnits(h.sessions, "day")}</span></Row>)}</ol>{rest(top.length, 5)}
     </Body>; }
@@ -174,17 +183,14 @@ function Slide({ k, r, notes, days, name, tone, plan, moving }: { k: SlideKey; t
       <Title source="Recorded">{all.length} finished for good</Title>
       <ul>{all.slice(0, 6).map((x, n) => <Row key={x.id} i={n} lead={<Checker className="size-5 shrink-0 self-center [--cell:10px]" />}><span className="min-w-0 flex-1 text-xl font-bold break-words sm:text-2xl">{x.title}</span><span className="data shrink-0 font-semibold">{x.kind}</span></Row>)}</ul>{rest(all.length, 6)}
     </Body>; }
-    case "categories": return <Body className="w-full"><Title source="Calculated">Where the work went</Title><Bars tall bar={tone.bar} unit="done" rows={r.categories.slice(0, 5).map((c) => ({ id: c.id, label: c.name, value: c.stats.things }))} />{rest(r.categories.length, 5)}</Body>;
+    case "categories": return <Body className="w-full">{told}<Title source="Calculated">Where the work went</Title><Bars tall bar={tone.bar} unit="done" rows={r.categories.slice(0, 5).map((c) => ({ id: c.id, label: c.name, value: c.stats.things }))} />{rest(r.categories.length, 5)}</Body>;
     case "hours": return <>
       <Sun className="-top-[10%] -right-[15%] h-[38%] text-ink lg:h-[80%]" />
       <Body><Echo text={num(s.hours)} copies={2} className={cx(BIG, "mt-[0.62em]")}><CountUp to={s.hours} /></Echo><Say>{s.hours === 1 ? "hour" : "hours"} logged towards your goals.</Say><SourceTag source="Recorded" className="mt-3" /></Body>
     </>;
-    case "moved": return <Body className="w-full">
-      <Title source="Calculated">Goals that moved</Title>
-      <ul>{r.moved.slice(0, 5).map(({ goal, before, after }, n) => <Row key={goal.id} i={n} lead={<ArrowRight aria-hidden className="size-7 shrink-0 self-center" strokeWidth={3} />}><span className="min-w-0 flex-1 text-xl font-bold break-words sm:text-2xl">{goal.title}</span><span className="data shrink-0 font-semibold">{before === null ? "Up" : `${before}%`} to {after}%{goal.progress_type === "habits" && " consistent"}</span></Row>)}</ul>{rest(r.moved.length, 5)}
-    </Body>;
-    case "awards": return <Body className="w-full"><Title source="Recorded">{r.awards.length === 1 ? "Achievement unlocked" : "Achievements unlocked"}</Title>
-      <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-6">{r.awards.slice(0, 6).map((a, n) => <li key={a.key} className="min-w-0"><span className="slam inline-block border-4 border-ink bg-paper p-2" style={land(n * 2 + 1)}><Stamp id={a.key} unlocked className="size-20 sm:size-28" /></span><p className="mt-2 line-clamp-2 font-bold break-words sm:text-lg">{a.name}</p><p className="data">{fmt(a.date, "d MMM")}</p></li>)}</ul>{rest(r.awards.length, 6)}</Body>;
+    case "moved": return <GoalCarousel r={r} bar={tone.bar} auto={running} onTouch={() => onHold(true)} rest={rest(r.moved.length, 5)} />;
+    case "awards": return closed ? <CardPack r={r} label={plural(r.awards.length, "award")} onOpen={() => { onHit(); open("hand", true); }} />
+      : <Cards r={r} auto={running} byHand={held} faceUp={choice === "hand" && !held} onTurn={onHit} onAll={() => onHold(false)} rest={rest(r.awards.length, 6)} />;
     case "words": return <Body className="w-full"><Title source="Recorded">In your words</Title>
       <ul className="grid gap-6">{notes.map((n) => <li key={n.id} className="border-l-8 border-current pl-4"><p className="data">{n.date}</p>{n.heading && <p className="font-bold">{n.heading}</p>}<p className="max-w-prose text-lg break-words whitespace-pre-wrap">{n.body}</p></li>)}</ul></Body>;
     case "summary": {

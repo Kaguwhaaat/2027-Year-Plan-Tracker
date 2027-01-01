@@ -42,7 +42,7 @@ export function Columns({ data, bar, label, className, tall }: { data: { label: 
       {data.map((d, i) => (
         <li key={i} className="flex h-full min-w-0 flex-1 flex-col justify-end text-center">
           <span className="data text-[0.6875rem] sm:text-[0.8125rem]">{d.value ?? <span className="sr-only">Not yet</span>}</span>
-          <span aria-hidden className={cx("mt-1 block origin-bottom border-b-2 border-current", d.value === null && "hatch", tall && Boolean(d.value) && "facade erect border-b-4")} style={{ animationDelay: tall ? `${i * 114}ms` : undefined, height: d.value === null ? "12%" : `${(d.value / max) * 75}%`, backgroundColor: d.value ? bar : undefined }} />
+          <span aria-hidden className="mt-1 block" style={{ height: d.value === null ? "12%" : `${(d.value / max) * 75}%`, }}><span className={cx("block h-full origin-bottom border-b-2 border-current", d.value === null && "hatch", tall ? Boolean(d.value) && "facade erect border-b-4" : "on-scroll-up")} style={{ animationDelay: `${i * (tall ? 114 : 50)}ms`, backgroundColor: d.value ? bar : undefined }} /></span>
           <span className="data mt-1.5 text-[0.6875rem] whitespace-nowrap sm:text-[0.8125rem]">{d.label}</span>
         </li>
       ))}
@@ -55,7 +55,7 @@ export function Bars({ rows, bar, unit, tall }: { tall?: boolean; rows: { id: st
     <ul className="grid gap-4">{rows.map((r, i) => (
       <li key={r.id} className="break-inside-avoid">
         <div className="flex items-baseline justify-between gap-4"><span className={cx("min-w-0 break-words", tall ? "text-xl font-bold sm:text-2xl" : "font-semibold")}>{r.label}</span><span className="data shrink-0">{r.shown ?? `${num(r.value)}${unit ? ` ${unit}` : ""}`}</span></div>
-        <div aria-hidden className={cx("mt-1 border-current", tall ? "h-8 border-b-4" : "h-4 border-b-2")}><div className={cx("h-full", tall && "cut")} style={{ animationDelay: tall ? `${i * 227}ms` : undefined, width: `${(r.value / max) * 100}%`, background: bar }} /></div>
+        <div aria-hidden className={cx("mt-1 border-current", tall ? "h-8 border-b-4" : "h-4 border-b-2")}><div className={cx("h-full", tall ? "cut" : "on-scroll-wipe")} style={{ animationDelay: tall ? `${i * 227}ms` : undefined, width: `${(r.value / max) * 100}%`, background: bar }} /></div>
       </li>
     ))}</ul>
   );
@@ -63,7 +63,7 @@ export function Bars({ rows, bar, unit, tall }: { tall?: boolean; rows: { id: st
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${num(n)} ${n === 1 ? one : many}`;
 export const streakText = (h: HabitLine) => `${countUnits(h.streak, h.kind)} in a row`;
-export const spanText = (p: Period) => `${fmt(p.from, "d MMMM")} to ${fmt(p.to, "d MMMM yyyy")}`;
+export const spanText = (p: Period) => p.from === p.to ? fmt(p.to, "d MMMM yyyy") : `${fmt(p.from, "d MMMM")} to ${fmt(p.to, "d MMMM yyyy")}`;
 /** The busiest stretch, in words. Nothing is said when two are level. */
 export function peakText(r: Report): string | null {
   const top = Math.max(...r.activity.map((a) => a.value ?? 0));

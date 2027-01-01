@@ -114,6 +114,32 @@ export function reportNotes(ws: Workspace, p: Period): ReportNote[] {
 }
 
 /* The story ------------------------------------------------------------------------- */
+/** A question with one right answer. The other choices are real too: they came next in the same list. */
+export interface Guess { question: string; options: { id: string; label: string }[]; answer: string }
+const CHOICES = 4;
+/** Nothing is asked when there is only one choice, or when the top two are level. */
+export function storyGuess(r: Report, key: SlideKey): Guess | null {
+  const word = r.period.kind === "year" ? "month" : "week";
+  const [question, list] = ((): [string, { id: string; label: string; value: number }[]] => {
+    if (key === "habits") return ["Which habit did you keep most?", r.habits.map((h) => ({ id: h.habit.id, label: h.habit.name, value: h.sessions }))];
+    if (key === "categories") return ["Where did most of the work go?", r.categories.map((c) => ({ id: c.id, label: c.name, value: c.stats.things }))];
+    if (key === "activity") return [`Which ${word} was your fullest?`, r.activity.map((a, i) => ({ id: String(i), label: word === "week" ? `The week from ${a.label}` : fmt(`${r.period.key}-${String(i + 1).padStart(2, "0")}-01`, "MMMM"), value: a.value ?? 0 }))];
+    return ["", []];
+  })();
+  const ranked = list.filter((x) => x.value > 0).sort((a, b) => b.value - a.value);
+  if (ranked.length < 2 || ranked[0].value === ranked[1].value) return null;
+  const top = ranked.slice(0, CHOICES);
+  // Back in a neutral order, so the place in the list gives nothing away.
+  const options = key === "activity" ? top.sort((a, b) => Number(a.id) - Number(b.id)) : top.sort((a, b) => a.label.localeCompare(b.label));
+  return { question, options: options.map(({ id, label }) => ({ id, label })), answer: ranked[0].id };
+}
+/** What to say after a guess. An empty choice means they asked to be shown, so nothing is said. */
+export function verdict(g: Guess, choice: string): string | null {
+  const label = (id: string) => g.options.find((o) => o.id === id)?.label;
+  if (!label(choice)) return null;
+  return choice === g.answer ? "You guessed it." : `Not quite. You said "${label(choice)}", but it was "${label(g.answer)}".`;
+}
+
 export type SlideKey = "cover" | "things" | "activity" | "habits" | "streak" | "busiest" | "finished" | "categories" | "hours" | "moved" | "awards" | "words" | "summary";
 /** A slide exists only when there is something true to put on it. */
 export function storySlides(r: Report, notes: number): SlideKey[] {

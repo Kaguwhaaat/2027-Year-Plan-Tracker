@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { cityCaption, cityPlan } from "@/lib/city";
 import { fmt } from "@/lib/dates";
 import { countUnits } from "@/lib/habits";
@@ -10,12 +10,15 @@ import { YearWall } from "../year-wall";
 import { City } from "./city";
 import { Bars, Columns, peakText, SourceTag, spanText } from "./parts";
 import { Barcode, Checker, Cross } from "./poster";
+import { useBuild } from "./use-build";
 
 const VIEW = { angle: 0.6, pitch: 0.42, distance: 10, y: 0.08 };
 
 /** The yearbook. The page shows it and "Save as PDF" prints exactly this. */
 export function ReportDocument({ r, notes, today, days, name }: { r: Report; notes: ReportNote[]; today: ISODate; days: Map<ISODate, number>; name: string }) {
   const { period: p, stats: s } = r;
+  const page = useRef<HTMLElement>(null);
+  useBuild(page, r);
   const word = p.kind;
   const figures: [string, string, Source][] = [
     ["Things done", num(s.things), "Calculated"], ["Active days", num(s.activeDays), "Calculated"],
@@ -27,7 +30,7 @@ export function ReportDocument({ r, notes, today, days, name }: { r: Report; not
   const peak = peakText(r);
   const plan = cityPlan(days, p);
   return (
-    <article className="report grid grid-cols-[minmax(0,1fr)] gap-12 print:gap-8">
+    <article ref={page} className="report grid grid-cols-[minmax(0,1fr)] gap-12 print:gap-8">
       <header className="poster relative overflow-hidden border-8 border-ink bg-main text-white">
         <div className="flex items-center justify-between gap-4 border-b-8 border-ink bg-ink px-4 py-2 sm:px-6"><p className="font-semibold">{name ? `${name}: ` : ""}The year under construction</p><Cross className="shrink-0" /></div>
         <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] print:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
@@ -35,9 +38,9 @@ export function ReportDocument({ r, notes, today, days, name }: { r: Report; not
             <h2 className="display text-[clamp(4.5rem,21vw,11rem)] leading-[0.86] md:text-[clamp(5rem,10vw,10rem)] print:text-[8.5rem]">{p.label.split(" ").map((w) => <span key={w} className="block w-max">{w} </span>)}</h2>
             <p className="mt-5 flex w-fit flex-wrap items-center gap-3 bg-ink px-2 py-1 text-lg">{p.state === "so far" && <strong className="bg-accent px-2 text-ink">So far</strong>}<span>{spanText(p)}</span></p>
           </div>
-          <figure className="relative flex min-w-0 flex-col justify-end border-ink max-md:border-t-8 md:border-l-8 print:border-t-0 print:border-l-8">
-            <City still plan={plan} view={VIEW} ink="var(--coal)" lit="var(--chalk)" width={440} height={330} label={`A city of concrete towers. ${cityCaption(p)}`} className="block h-full min-h-64 w-full object-cover" />
-            <figcaption className="bg-ink px-3 py-1.5 text-sm">{cityCaption(p)}</figcaption>
+          <figure className="relative flex min-w-0 flex-col justify-end overflow-clip border-ink max-md:border-t-8 md:border-l-8 print:border-t-0 print:border-l-8">
+            <City still plan={plan} view={VIEW} ink="var(--coal)" lit="var(--chalk)" width={440} height={330} label={`A city of concrete towers. ${cityCaption(p)}`} className="drift block h-full min-h-64 w-full object-cover" />
+            <figcaption className="relative bg-ink px-3 py-1.5 text-sm">{cityCaption(p)}</figcaption>
           </figure>
         </div>
         <Checker className="h-8 border-y-8 border-ink bg-paper text-ink [--cell:16px]" />
@@ -86,7 +89,7 @@ export function ReportDocument({ r, notes, today, days, name }: { r: Report; not
       </Chapter>}
 
       {r.awards.length > 0 && <Chapter title="Achievements" source="Recorded">
-        <ul className="grid gap-5 md:grid-cols-2 print:grid-cols-2">{r.awards.map((a) => <li key={a.key} className="flex break-inside-avoid gap-4"><Stamp id={a.key} unlocked className="size-20 shrink-0" /><div className="min-w-0"><h4 className="text-lg font-bold break-words">{a.name}</h4><p className="data text-muted">Unlocked {fmt(a.date)}</p><p className="break-words">{a.evidence}</p></div></li>)}</ul>
+        <ul className="grid gap-5 md:grid-cols-2 print:grid-cols-2">{r.awards.map((a) => <li key={a.key} className="flex break-inside-avoid gap-4"><span className="size-20 shrink-0"><span className="on-scroll-turn block"><Stamp id={a.key} unlocked className="size-20" /></span></span><div className="min-w-0"><h4 className="text-lg font-bold break-words">{a.name}</h4><p className="data text-muted">Unlocked {fmt(a.date)}</p><p className="break-words">{a.evidence}</p></div></li>)}</ul>
       </Chapter>}
 
       {notes.length > 0 && <Chapter title="In your words" source="Recorded">
@@ -101,7 +104,7 @@ export function ReportDocument({ r, notes, today, days, name }: { r: Report; not
 function Chapter({ title, source, children }: { title: string; source?: Source; children: ReactNode }) {
   return (
     <section className="min-w-0 border-t-8 border-ink">
-      <div className="mb-4 flex break-after-avoid flex-wrap items-center justify-between gap-x-6 gap-y-2"><h3 className="display -mt-px bg-ink px-3 pt-1 pb-2.5 text-4xl text-paper sm:text-5xl print:text-4xl">{title}</h3>{source && <SourceTag source={source} />}</div>
+      <div className="mb-4 flex break-after-avoid flex-wrap items-center justify-between gap-x-6 gap-y-2"><div className="overflow-clip"><h3 className="on-scroll-slab display -mt-px bg-ink px-3 pt-1 pb-2.5 text-4xl text-paper sm:text-5xl print:text-4xl">{title}</h3></div>{source && <SourceTag source={source} />}</div>
       {children}
     </section>
   );

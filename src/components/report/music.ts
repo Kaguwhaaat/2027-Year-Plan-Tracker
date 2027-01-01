@@ -45,6 +45,12 @@ export class Soundtrack {
     book();
     this.timer = setInterval(book, 30);
   }
+  /** A short crack for something turned over or torn. */
+  hit() {
+    if (this.ctx?.state !== "running" || !this.bus) return;
+    const at = this.ctx.currentTime;
+    this.hiss("bandpass", 3200, 500, at, 0.18, this.envelope(at, 0.6, 0.18));
+  }
   hush() {
     clearInterval(this.timer);
     this.step = 0;
