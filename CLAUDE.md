@@ -149,7 +149,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 | 11 Interactive story: card pack, reveals, carousel, scroll effects | Built, no database change |
 | 12A Motion and brutalist style: landing page, buttons, menu, loading, sign-in | Built, no database change |
 | 12B The same for Overview, goals, tracker, map and the other pages | Built, no database change |
-| 13 Own colour scheme, any colour for items, logo | Colours built. `20270104000000_own_scheme.sql` has to be run on the live database; until then a mixed scheme stays on the device. Logo: the crane, chosen by the owner, is in place everywhere |
+| 13 Own colour scheme, any colour for items, logo | Colours built. `20270104000000_own_scheme.sql` is applied on the live database. Logo: the crane, chosen by the owner, is in place everywhere |
 | 14 Everyday pages fit one screen: panels scroll on desktop, tabs on phones, slimmer headers | Built, no database change |
 | 15 Livelier, interactive Analytics | Built, no database change |
 | 16 3D view of the Year Map, beside Canvas and List | Built, no database change |
