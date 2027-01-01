@@ -33,7 +33,7 @@ export function Tracker() {
 
   return (
     <>
-      <PageHeader title="Daily Tracker"><Button onClick={() => c.create("habit")}><Plus className="size-5" />Habit</Button></PageHeader>
+      <PageHeader art="tracker" title="Daily Tracker"><Button onClick={() => c.create("habit")}><Plus className="size-5" />Habit</Button></PageHeader>
       {!ws.habits.length && !tasks.length ? (
         <Empty title="No habits yet" action={<Button onClick={() => c.create("habit")}>Add habit</Button>}>Pick something small that supports a goal. Choose the days it should happen, and only those days will count.</Empty>
       ) : (
@@ -44,13 +44,14 @@ export function Tracker() {
               <IconButton label="Previous week" onClick={() => pick(addDays(day, -7))}><ChevronLeft /></IconButton>
               <IconButton label="Next week" disabled={addDays(from, 7) > today} onClick={() => pick(addDays(day, 7) > today ? today : addDays(day, 7))}><ChevronRight /></IconButton>
             </div>}>
-            <div className="grid grid-cols-7 border-2 border-ink bg-panel" role="group" aria-label="Choose a day">
+            <div className="relative grid grid-cols-7 border-3 border-ink bg-panel" role="group" aria-label="Choose a day">
+              <span aria-hidden className="marker absolute inset-y-0 left-0 w-1/7 bg-accent" style={{ transform: `translateX(${week.indexOf(day) * 100}%)` }} />
               {week.map((d) => {
                 const due = all.filter((x) => x.habit.status !== "archived" && isScheduled(x, d));
                 const done = due.filter((x) => x.logs.get(d)?.completed).length;
                 return (
                   <button key={d} disabled={d > today} aria-pressed={d === day} aria-label={`${fmt(d, "EEEE d MMMM")}, ${done} of ${due.length} done`} onClick={() => pick(d)}
-                    className={cx("grid justify-items-center border-ink py-2.5 -outline-offset-4 not-last:border-r-2 disabled:text-muted", d === day ? "bg-accent" : "enabled:hover:bg-shade")}>
+                    className={cx("relative grid justify-items-center border-ink py-2.5 -outline-offset-4 not-last:border-r-2 disabled:text-muted", d === day ? "text-coal" : "enabled:hover:bg-shade")}>
                     <span className="data">{fmt(d, "EEE")}</span><span className={cx("display text-2xl sm:text-3xl", d === today && "underline decoration-mark decoration-4 underline-offset-4")}>{Number(d.slice(8))}</span>
                     <span className="data mt-1">{d <= today && due.length ? `${done}/${due.length}` : "\u00a0"}</span>
                   </button>
@@ -63,7 +64,7 @@ export function Tracker() {
                 {tasks.map((t) => <WorkRow key={t.id} type="task" item={t} showGoal actions={false} />)}
               </ul>
             ) : <p className="panel border-t-0! p-5">Nothing scheduled {day === today ? "today" : "that day"}. Rest days don&apos;t break a streak.</p>}
-            {onDay.length > 0 && doneCount === onDay.length && <p className="mt-3 inline-block bg-accent px-3 py-1.5 font-semibold">Every habit planned for {day === today ? "today" : "this day"} is done.</p>}
+            {onDay.length > 0 && doneCount === onDay.length && <p className="cut mt-3 inline-block bg-accent px-3 py-1.5 font-semibold">Every habit planned for {day === today ? "today" : "this day"} is done.</p>}
           </Section>
 
           {ws.habits.length > 0 && <Section title="Habit records" action={<Switcher label="Habit status" value={show} onChange={setShow} options={[{ value: "active", label: "Active" }, { value: "paused", label: "Paused" }, { value: "archived", label: "Archived" }]} />}>

@@ -27,7 +27,7 @@ export function Achievements() {
 
   return (
     <>
-      <PageHeader title="Achievements" intro={`${got.size} ${got.size === 1 ? "award" : "awards"} earned. Each one comes from work you've recorded, and once earned it's yours to keep.`} />
+      <PageHeader art="awards" tone="accent" title="Achievements" intro={`${got.size} ${got.size === 1 ? "award" : "awards"} earned. Each one comes from work you've recorded, and once earned it's yours to keep.`} />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-14">
         {near.length > 0 && <Section title="Within reach">
           <ul className="grid gap-4 md:grid-cols-3">
@@ -53,9 +53,9 @@ export function Achievements() {
               const u = got.get(a.key);
               const value = Math.min(a.target, a.measure(ws, today).value);
               return (
-                <li key={a.key} className={cx("relative flex flex-col border-2 border-ink p-5 sm:p-6", u ? "bg-panel" : "blueprint border-dashed")}>
+                <li key={a.key} className={cx("relative flex flex-col border-2 border-ink p-5 sm:p-6", u ? "group border-3 bg-panel" : "blueprint border-dashed")}>
                   <div className="flex items-start gap-5">
-                    <Stamp id={a.key} unlocked={Boolean(u)} className={cx("size-28 shrink-0", u && "-rotate-6")} />
+                    <Stamp id={a.key} unlocked={Boolean(u)} className={cx("size-28 shrink-0", u && "-rotate-6 transition-transform duration-150 group-hover:rotate-0")} />
                     <div><h3 className="display text-3xl">{a.name}</h3><p className="mt-1.5">{a.description}</p></div>
                   </div>
                   <p className="mt-5"><strong>To earn it:</strong> {a.requirement}</p>

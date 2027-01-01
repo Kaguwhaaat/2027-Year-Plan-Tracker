@@ -7,7 +7,7 @@ import { TrendChart } from "@/components/charts";
 import { GoalCard } from "@/components/goal-card";
 import { HabitRow } from "@/components/habit-row";
 import { WorkRow } from "@/components/task-row";
-import { Button, ButtonLink, Empty, Section } from "@/components/ui";
+import { Button, ButtonLink, Empty, PageHeader, Section } from "@/components/ui";
 import { YearWall } from "@/components/year-wall";
 import { useComposer } from "@/components/forms/composer";
 import { useWorkspace } from "@/components/app/workspace-provider";
@@ -40,21 +40,15 @@ export default function Overview() {
 
   return (
     <>
-      <header className="mb-8 border-b-4 border-ink pb-5">
-        <h1 className="display text-5xl sm:text-6xl xl:text-7xl">2027 / Your year in progress</h1>
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-          <p className="text-lg">{hello}, {ws.profile.display_name || "there"}. It&apos;s {fmt(today, "EEEE d MMMM yyyy")}.</p>
-          <div className="flex flex-wrap gap-2">
-            <Button onClick={() => c.create("goal")}><Plus className="size-5" />Goal</Button>
-            <Button variant="outline" onClick={() => c.logProgress()}>Log progress</Button>
-            <Button variant="outline" onClick={() => c.create("habit")}><Plus className="size-5" />Habit</Button>
-            <ButtonLink variant="outline" href="/map">Open Year Map</ButtonLink>
-          </div>
-        </div>
-      </header>
+      <PageHeader art="overview" title="2027 / Your year in progress" intro={<p>{hello}, {ws.profile.display_name || "there"}. It&apos;s {fmt(today, "EEEE d MMMM yyyy")}.</p>}>
+        <Button onClick={() => c.create("goal")}><Plus className="size-5" />Goal</Button>
+        <Button variant="outline" onClick={() => c.logProgress()}>Log progress</Button>
+        <Button variant="outline" onClick={() => c.create("habit")}><Plus className="size-5" />Habit</Button>
+        <ButtonLink variant="outline" href="/map">Open Year Map</ButtonLink>
+      </PageHeader>
 
       <div className="grid gap-x-10 gap-y-12 xl:grid-cols-12">
-        <section aria-label="Your year in bricks" className="blueprint relative flex flex-col justify-center border-2 border-ink p-5 sm:p-7 xl:col-span-7">
+        <section aria-label="Your year in bricks" className="blueprint relative flex flex-col justify-center border-3 border-ink p-5 sm:p-7 xl:col-span-7">
           <YearWall days={days} today={today} className="w-full" />
           <p className="mt-5 max-w-prose bg-paper font-medium">
             {dayNo < 1 ? `${1 - dayNo} ${dayNo === 0 ? "day" : "days"} until work starts. Each day you record something in 2027 lays one brick.`
@@ -115,9 +109,9 @@ export default function Overview() {
 const rank = (p: string) => ["high", "medium", "low"].indexOf(p);
 function Stat({ n, label, href }: { n: number; label: string; href: string }) {
   return (
-    <div className="relative flex flex-col-reverse justify-end gap-1 border border-(--edge) p-4 transition-colors hover:bg-(--lift) sm:p-5">
+    <div className="group relative flex flex-col-reverse justify-end gap-1 border border-(--edge) p-4 hover:bg-accent hover:text-coal sm:p-5">
       <dt><Link href={href} className="after:absolute after:inset-0">{label}</Link></dt>
-      <dd className="display text-5xl text-accent">{n}</dd>
+      <dd className="display text-5xl text-accent group-hover:text-coal sm:text-6xl">{n}</dd>
     </div>
   );
 }

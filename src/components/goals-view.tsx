@@ -23,7 +23,7 @@ export function GoalsView() {
   const tab = (["goals", "timeline", "tasks"].includes(q.get("tab") ?? "") ? q.get("tab") : "goals") as Tab;
   return (
     <>
-      <PageHeader title="Goals">
+      <PageHeader art="goals" tone="accent" title="Goals">
         <Button onClick={() => c.create("goal")}><Plus className="size-5" />Goal</Button>
         <Button variant="outline" onClick={() => c.create("milestone")}><Plus className="size-5" />Milestone</Button>
         <Button variant="outline" onClick={() => c.create("task")}><Plus className="size-5" />Task</Button>

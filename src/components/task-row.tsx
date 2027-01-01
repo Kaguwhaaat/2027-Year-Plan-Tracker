@@ -18,8 +18,8 @@ export function WorkRow({ type, item, showGoal, actions = true }: { type: "task"
   const goal = goalOf(ws, item);
   const late = due && !item.completed_on && due < today;
   return (
-    <li className="flex items-center gap-3 p-3">
-      <CheckBox checked={Boolean(item.completed_on)} label={`${item.title}: mark complete`}
+    <li className="edged flex items-center gap-3 p-3">
+      <CheckBox checked={Boolean(item.completed_on)} stamp="Done" label={`${item.title}: mark complete`}
         onChange={(v) => commit(setDone(ws, type, item.id, v, today))} />
       <div className="min-w-0 flex-1">
         <p className={cx("font-semibold break-words", item.completed_on && "line-through decoration-2 opacity-70")}>{item.title}</p>

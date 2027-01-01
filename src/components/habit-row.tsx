@@ -31,9 +31,9 @@ export function HabitRow({ habit, date, notes }: { habit: Habit; date: ISODate; 
     save({ value, completed: meetsTarget(habit, value) });
   };
   return (
-    <li className="p-3">
+    <li className="edged p-3">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <CheckBox checked={log?.completed ?? false} label={`${habit.name}: mark done`}
+        <CheckBox checked={log?.completed ?? false} key={date} stamp="Done" label={`${habit.name}: mark done`}
           onChange={(v) => save(v ? { completed: true } : { completed: false, value: null })} />
         <div className="min-w-40 flex-1">
           <p className="font-semibold">{habit.name}</p>

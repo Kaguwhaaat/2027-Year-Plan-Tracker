@@ -63,6 +63,10 @@ Experimental editorial constructivism with digital brutalism. Tokens live in `sr
   - `skyline.tsx` is decoration and its heights mean nothing; the report's `city.tsx` is real data. Don't swap them.
   - `on-scroll-*` parts need `useBuild` above them (`Builds` on the landing page). Layers that shift as you scroll are plain CSS and simply stay put in browsers without scroll timelines.
   - Anything that keeps moving by itself carries `.loop` inside `[data-stage]`, which needs a pause button. Elsewhere it plays once.
+  - Every everyday page opens with `PageHeader`: a slab, a drawing from `page-art.tsx`, then a strip for its words and buttons. A goal's slab is its category's colour. `Section` titles are ink labels.
+  - `CheckBox` stamps only a tick the person just made; pass `stamp` for the word. Key it by date where one row shows different days.
+  - Only things that open when clicked lean or lift. Map lines draw when the map or a branch opens (`drawLines`), not when panning brings them into view.
+  - Charts wait for the reader with `useBuild`; their numbers never change on the way.
   - Pages rendered on the server can't call helpers from `ui.tsx`, such as `cx`. The build doesn't catch this; opening the page does.
 - Signature: "2027" drawn in 365 bricks, one per day.
 - Works from 375px up, by keyboard, and with reduced motion. Never rely on colour alone.
@@ -126,7 +130,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 | 10 Photos and media | Set aside by the owner for now |
 | 11 Interactive story: card pack, reveals, carousel, scroll effects | Built, no database change |
 | 12A Motion and brutalist style: landing page, buttons, menu, loading, sign-in | Built, no database change |
-| 12B The same for Overview, goals, tracker, map and the other pages | Agreed, not started |
+| 12B The same for Overview, goals, tracker, map and the other pages | Built, no database change |
 
 ### Decided by the owner for reports
 

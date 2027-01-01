@@ -42,7 +42,7 @@ export function Reports() {
     <>
       {has && <div aria-hidden className="reading-track fixed inset-x-0 top-0 z-40 h-1.5 print:hidden"><div className="reading h-full bg-accent" /></div>}
       <div className="print:hidden">
-        <PageHeader title="Reports" intro="Look back at a month or the whole year. Play it as a story with its own music, or keep it as a PDF." />
+        <PageHeader art="reports" title="Reports" intro="Look back at a month or the whole year. Play it as a story with its own music, or keep it as a PDF." />
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-4">
             <Switcher label="Report length" value={p.kind} onChange={(k) => show(k === "month" ? (p.key === today.slice(0, 4) ? today.slice(0, 7) : `${p.key}-01`) : years.includes(p.key.slice(0, 4)) ? p.key.slice(0, 4) : defaultYear(ws, today))} options={[{ value: "month", label: "Monthly" }, { value: "year", label: "Yearly" }]} />

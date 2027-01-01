@@ -10,7 +10,6 @@ import { categoryOf } from "@/lib/hierarchy";
 import { byLogOrder, goalHabits, goalProgress, goalTasks, num } from "@/lib/progress";
 import { newestFirst } from "@/lib/reflections";
 import type { Goal } from "@/lib/types";
-import { hue, inkOn } from "@/lib/theme";
 import { useWorkspace } from "./app/workspace-provider";
 import { TrendChart } from "./charts";
 import { useComposer } from "./forms/composer";
@@ -19,7 +18,7 @@ import { GoalCard } from "./goal-card";
 import { HabitRow } from "./habit-row";
 import { ReflectionEntry } from "./reflection-entry";
 import { WorkRow } from "./task-row";
-import { AreaField, Button, ButtonLink, Empty, Form, IconButton, ProgressReadout, Section } from "./ui";
+import { AreaField, Button, ButtonLink, Empty, Form, IconButton, PageHeader, ProgressReadout, Section } from "./ui";
 
 export function GoalDetail({ id }: { id: string }) {
   const { ws, today, commit } = useWorkspace();
@@ -44,20 +43,21 @@ export function GoalDetail({ id }: { id: string }) {
 
   return (
     <>
-      <nav aria-label="Breadcrumb" className="mb-4"><Link href="/goals" className="inline-block py-1 underline underline-offset-4">Goals</Link>{parent && <> / <Link href={`/goals/${parent.id}`} className="inline-block py-1 underline underline-offset-4">{parent.title}</Link></>}</nav>
-      <header className="mb-8 border-b-4 border-ink pb-6">
-        {cat && <p className="data mb-3 inline-block border-2 border-ink px-2 py-0.5" style={{ background: hue(cat.color), color: inkOn(cat.color) }}>{cat.name}</p>}
-        <h1 className="display max-w-5xl text-5xl break-words sm:text-6xl xl:text-7xl">{goal.title}</h1>
-        {goal.motivation && <p className="mt-4 max-w-prose border-l-8 border-accent pl-4 text-xl">{goal.motivation}</p>}
-        {goal.description && <p className="mt-4 max-w-prose whitespace-pre-wrap">{goal.description}</p>}
-        <div className="mt-6 flex flex-wrap gap-2">
-          <Button onClick={() => c.logProgress(goal)}>Log progress</Button>
-          <Button variant="outline" onClick={() => c.edit(ref)}><Pencil className="size-4" />Edit</Button>
-          {goal.status === "archived" ? <Button variant="outline" onClick={() => setStatus(goal.completed_on ? "completed" : "in_progress")}>Restore</Button>
-            : <Button variant="outline" onClick={() => setStatus("archived")}><Archive className="size-4" />Archive</Button>}
-          <Button variant="outline" onClick={() => c.remove(ref, () => router.replace("/goals"))}><Trash2 className="size-4" />Delete</Button>
-        </div>
-      </header>
+      <PageHeader art="goals" title={goal.title} tone="accent" color={cat?.color}
+        kicker={<div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-1">
+          <nav aria-label="Breadcrumb"><Link href="/goals" className="inline-block py-1 underline underline-offset-4">Goals</Link>{parent && <> / <Link href={`/goals/${parent.id}`} className="inline-block py-1 underline underline-offset-4">{parent.title}</Link></>}</nav>
+          {cat && <p className="data border-2 border-current px-2 py-0.5">{cat.name}</p>}
+        </div>}
+        intro={(goal.motivation || goal.description) && <>
+          {goal.motivation && <p className="border-l-8 border-accent pl-4 text-xl">{goal.motivation}</p>}
+          {goal.description && <p className="mt-3 text-base whitespace-pre-wrap first:mt-0">{goal.description}</p>}
+        </>}>
+        <Button onClick={() => c.logProgress(goal)}>Log progress</Button>
+        <Button variant="outline" onClick={() => c.edit(ref)}><Pencil className="size-4" />Edit</Button>
+        {goal.status === "archived" ? <Button variant="outline" onClick={() => setStatus(goal.completed_on ? "completed" : "in_progress")}>Restore</Button>
+          : <Button variant="outline" onClick={() => setStatus("archived")}><Archive className="size-4" />Archive</Button>}
+        <Button variant="outline" onClick={() => c.remove(ref, () => router.replace("/goals"))}><Trash2 className="size-4" />Delete</Button>
+      </PageHeader>
 
       <div className="grid gap-x-10 gap-y-12 xl:grid-cols-12">
         <section aria-label="Progress" className="panel self-start p-5 sm:p-7 xl:col-span-7">
