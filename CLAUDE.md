@@ -47,6 +47,10 @@ Next.js App Router, React, TypeScript, Tailwind 4, Supabase, React Flow, Rechart
 - `src/lib/city.ts` turns the period into towers (a day each, or a week each for a year) whose heights add up to the report's total; `city.tsx` draws them, moving in the story and still on the page and PDF. `poster.tsx` holds the other marks. Any number on them is a real figure.
 - Story motion: hard steps, nothing that flashes the whole screen, looping things carry `.loop` so Pause stops them. With reduced motion the story opens still and silent. Text over a picture needs its own solid ground.
 - Phones open the Year Map as a list. Their choice is saved apart from bigger screens (`src/lib/map-view.ts`).
+- The Year Map's 3D view (`components/map/solid.tsx`) stands up the Canvas's own positions, so it never has an arrangement of its own and nothing can be moved there. Heights are by kind (`STAND`); only a goal's filled side is a figure, its percentage.
+  - `src/lib/map-3d.ts` is the camera, fitting, drawing order and arrow keys, all tested. `scene.ts` draws on a plain canvas and knows nothing of React. It reads colours and fonts from the page through a hidden element, because a canvas can't use `light-dark()`.
+  - It draws only when something changes: call `paint()`, never a running loop. A canvas can't be read aloud, so the arrow keys speak each block and List remains the full outline.
+  - Its last view is saved as `camera`, or `phoneCamera` on phones.
 - Moving a Year Map node changes its position only. Changing a parent always takes an explicit choice.
 - British spelling in the interface. Buttons say what they do.
 - Add a dependency only when there is no reasonable way without one.
@@ -114,6 +118,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 - `tests/personal-awards.test.ts`: when each personal award is earned and isn't, names that last, database limits.
 - `tests/numbers.test.ts`: filters, date ranges, summaries that must add up, heatmap days, progress history, milestone timeline.
 - `tests/behind.test.ts`: records behind every figure add up to it, streak positions, chart steps, the timeline's zoom and window.
+- `tests/map-3d.test.ts`: the 3D camera, fitting any plan on screen, which block is in front, arrow keys, the saved view.
 - `tests/reflections.test.ts`: search, filters, grouping, form limits.
 - `tests/reports.test.ts`: periods, streaks inside a period, totals that must agree, story slides, guesses, reflections offered.
 - `tests/story.test.ts`: the city adds up to the report, the tune, slide length.
@@ -147,7 +152,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 | 13 Own colour scheme, any colour for items, logo | Colours built. `20270104000000_own_scheme.sql` has to be run on the live database; until then a mixed scheme stays on the device. Logo: the crane, chosen by the owner, is in place everywhere |
 | 14 Everyday pages fit one screen: panels scroll on desktop, tabs on phones, slimmer headers | Built, no database change |
 | 15 Livelier, interactive Analytics | Built, no database change |
-| 16 3D view of the Year Map, beside Canvas and List | Agreed in outline, not started |
+| 16 3D view of the Year Map, beside Canvas and List | Built, no database change |
 
 ### Decided by the owner for reports
 
