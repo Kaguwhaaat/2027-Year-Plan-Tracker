@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { z } from "@/lib/zod";
 import { backend, LOCAL_KEY } from "@/lib/data/backend";
 import type { Op } from "@/lib/ops";
@@ -13,6 +13,7 @@ import { useWorkspace } from "./app/workspace-provider";
 import { PasswordForm } from "./auth-form";
 import { useComposer } from "./forms/composer";
 import { ThemePicker } from "./theme";
+import { Panes, type Pane } from "./panes";
 import { Button, ButtonLink, Confirm, Form, IconButton, PageHeader, SelectField, TextField } from "./ui";
 
 const schema = z.object({
@@ -46,38 +47,39 @@ export function SettingsView() {
     router.replace("/onboarding");
   };
 
+  const panes: Pane[] = [
+    { id: "look", label: "Look", body: <div className="max-w-3xl"><ThemePicker /></div> },
+    { id: "you", label: "You and your year", body: <div className="max-w-3xl">
+        <Form schema={schema} className="@md:grid-cols-2" onValid={({ p1, p2, p3, ...v }) => commit([{ t: "profile", patch: { ...v, priorities: [p1, p2, p3].filter(Boolean) } }], { message: "Settings saved" })}>
+          <TextField className="@md:col-span-2" label="Your name" name="display_name" defaultValue={p.display_name} />
+          {[1, 2, 3].map((i) => <TextField key={i} className="@md:col-span-2" label={`Priority ${i}`} name={`p${i}`} defaultValue={p.priorities[i - 1] ?? ""} />)}
+          <SelectField label="Timezone" name="timezone" defaultValue={p.timezone} options={zones.map((z) => ({ value: z, label: z.replaceAll("_", " ") }))} hint="Decides when your day starts and ends, wherever you open the app." />
+          <SelectField label="Calendars start on" name="week_starts_on" defaultValue={p.week_starts_on} options={[{ value: "1", label: "Monday" }, { value: "0", label: "Sunday" }, { value: "6", label: "Saturday" }]} hint="Weekly habit targets always run Monday to Sunday." />
+          <SelectField label="Measure new goals by" name="default_progress_type" defaultValue={p.default_progress_type} options={(Object.keys(PROGRESS_LABEL) as ProgressType[]).map((value) => ({ value, label: PROGRESS_LABEL[value] }))} />
+          <div className="@md:col-span-2"><Button type="submit">Save settings</Button></div>
+        </Form>
+      </div> },
+    { id: "categories", label: "Categories", body: <div className="max-w-3xl">
+        {ws.categories.length > 0 && <ul className="panel mb-4 divide-y-2 divide-ink">{ws.categories.map((x) => (
+          <li key={x.id} className="flex items-center gap-3 p-2 pl-3"><span className="size-6 border-2 border-ink" style={{ background: hue(x.color) }} aria-hidden /><span className="min-w-0 flex-1 truncate font-medium">{x.name}</span>
+            <IconButton label={`Edit ${x.name}`} onClick={() => c.edit({ type: "category", id: x.id })}><Pencil className="size-4" /></IconButton><IconButton label={`Delete ${x.name}`} onClick={() => c.remove({ type: "category", id: x.id })}><Trash2 className="size-4" /></IconButton></li>
+        ))}</ul>}
+        <Button variant="outline" onClick={() => c.create("category")}><Plus className="size-4" />Category</Button>
+      </div> },
+    ...(backend.mode === "supabase" ? [{ id: "password", label: "Password", body: <div className="max-w-3xl"><PasswordForm onDone={() => notify("Password changed")} /></div> }] : []),
+    { id: "setup", label: "Setup", body: <div className="max-w-3xl"><p className="mb-4">Go back through priorities, categories, first goals and habits. Nothing you&apos;ve added will be replaced.</p><ButtonLink variant="outline" href="/onboarding">Open setup</ButtonLink></div> },
+    { id: "data", label: "Your data", body: <div className="max-w-3xl">
+        <p className="mb-4">{backend.mode === "local" ? "Your plan is stored in this browser only. Download a copy before clearing browser data." : "Your plan is private to your account."}</p>
+        <div className="flex flex-wrap gap-3"><Button variant="outline" onClick={download}>Download my data</Button><Button variant="outline" className="text-danger-ink" onClick={() => setReset(true)}>Delete my plan</Button></div>
+      </div> },
+  ];
+
   return (
     <>
-      <PageHeader art="settings" tone="accent" title="Settings" />
-      <div className="grid max-w-5xl gap-12">
-        <Row title="Look"><ThemePicker /></Row>
-        <Row title="You and your year">
-          <Form schema={schema} className="@md:grid-cols-2" onValid={({ p1, p2, p3, ...v }) => commit([{ t: "profile", patch: { ...v, priorities: [p1, p2, p3].filter(Boolean) } }], { message: "Settings saved" })}>
-            <TextField className="@md:col-span-2" label="Your name" name="display_name" defaultValue={p.display_name} />
-            {[1, 2, 3].map((i) => <TextField key={i} className="@md:col-span-2" label={`Priority ${i}`} name={`p${i}`} defaultValue={p.priorities[i - 1] ?? ""} />)}
-            <SelectField label="Timezone" name="timezone" defaultValue={p.timezone} options={zones.map((z) => ({ value: z, label: z.replaceAll("_", " ") }))} hint="Decides when your day starts and ends, wherever you open the app." />
-            <SelectField label="Calendars start on" name="week_starts_on" defaultValue={p.week_starts_on} options={[{ value: "1", label: "Monday" }, { value: "0", label: "Sunday" }, { value: "6", label: "Saturday" }]} hint="Weekly habit targets always run Monday to Sunday." />
-            <SelectField label="Measure new goals by" name="default_progress_type" defaultValue={p.default_progress_type} options={(Object.keys(PROGRESS_LABEL) as ProgressType[]).map((value) => ({ value, label: PROGRESS_LABEL[value] }))} />
-            <div className="@md:col-span-2"><Button type="submit">Save settings</Button></div>
-          </Form>
-        </Row>
-        <Row title="Categories">
-          {ws.categories.length > 0 && <ul className="panel mb-4 divide-y-2 divide-ink">{ws.categories.map((x) => (
-            <li key={x.id} className="flex items-center gap-3 p-2 pl-3"><span className="size-6 border-2 border-ink" style={{ background: hue(x.color) }} aria-hidden /><span className="min-w-0 flex-1 truncate font-medium">{x.name}</span>
-              <IconButton label={`Edit ${x.name}`} onClick={() => c.edit({ type: "category", id: x.id })}><Pencil className="size-4" /></IconButton><IconButton label={`Delete ${x.name}`} onClick={() => c.remove({ type: "category", id: x.id })}><Trash2 className="size-4" /></IconButton></li>
-          ))}</ul>}
-          <Button variant="outline" onClick={() => c.create("category")}><Plus className="size-4" />Category</Button>
-        </Row>
-        {backend.mode === "supabase" && <Row title="Password"><PasswordForm onDone={() => notify("Password changed")} /></Row>}
-        <Row title="Setup"><p className="mb-4">Go back through priorities, categories, first goals and habits. Nothing you&apos;ve added will be replaced.</p><ButtonLink variant="outline" href="/onboarding">Open setup</ButtonLink></Row>
-        <Row title="Your data">
-          <p className="mb-4">{backend.mode === "local" ? "Your plan is stored in this browser only. Download a copy before clearing browser data." : "Your plan is private to your account."}</p>
-          <div className="flex flex-wrap gap-3"><Button variant="outline" onClick={download}>Download my data</Button><Button variant="outline" className="text-danger-ink" onClick={() => setReset(true)}>Delete my plan</Button></div>
-        </Row>
-      </div>
+      <PageHeader art="settings" tone="accent" title="Settings" intro="Your colours, your year and your data." />
+      <Panes always label="Settings" panes={panes} />
       {reset && <Confirm title="Delete your whole plan?" action="Delete my plan" onClose={() => setReset(false)} onConfirm={erase}
         body={`This permanently deletes all ${ws.goals.length} goals, ${ws.habits.length} habits, their history and your achievements. ${backend.mode === "supabase" ? "Your account stays open. " : ""}This can't be undone.`} />}
     </>
   );
 }
-const Row = ({ title, children }: { title: string; children: ReactNode }) => <section className="grid gap-4 border-t-4 border-ink pt-5 first:border-t-0 first:pt-0 lg:grid-cols-[14rem_minmax(0,1fr)]"><h2 className="display text-2xl">{title}</h2><div>{children}</div></section>;

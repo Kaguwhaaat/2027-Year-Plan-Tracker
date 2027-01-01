@@ -92,7 +92,7 @@ export function MonthOverview({ ws, goalsFrom, units, month, today }: { ws: Work
     return b === null || a === b ? [] : [{ g, a, b }];
   });
   return (
-    <div className="grid gap-8 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+    <div className="grid gap-6 @4xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <dl className="grid grid-cols-2 border-t-2 border-l-2 border-ink bg-panel sm:grid-cols-4">
         {[...COLUMNS, { key: "goals" as const, label: "Goals completed", show: num }].map((c) => {
           const v = now[c.key], p = before?.[c.key];

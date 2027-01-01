@@ -62,7 +62,7 @@ function Workspace() {
   };
 
   return (
-    <div className="flex h-[calc(100dvh-7.6rem)] flex-col lg:h-dvh">
+    <div className="flex h-[calc(100dvh-7rem)] flex-col lg:h-dvh">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b-4 border-ink bg-paper px-4 py-3">
         <h1 className="display cut -mt-3 mr-auto -ml-4 bg-main px-4 py-3 2xl:-mb-3 text-3xl text-white sm:text-4xl 2xl:mr-0">The Year Map</h1>
         <Switcher label="Map view" value={view} onChange={(v) => saveSettings(chooseView(v, phone))} options={[{ value: "canvas", label: "Canvas" }, { value: "list", label: "List" }]} />

@@ -38,28 +38,28 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] print:block!">
       <a href="#main" className="sr-only z-50 bg-accent p-3 font-semibold focus:not-sr-only focus:fixed">Skip to content</a>
       <aside className="on-ink sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-coal text-paper lg:flex print:hidden!">
-        <Logo href="/overview" className="p-5 pb-8" />
+        <Logo href="/overview" className="p-5 pb-8 short:py-4" />
         <nav aria-label="Main">
           <ul className="relative">
-            {here >= 0 && <li aria-hidden className="marker absolute inset-x-0 top-0 h-12 bg-accent [clip-path:polygon(0_0,calc(100%-1.25rem)_0,100%_50%,calc(100%-1.25rem)_100%,0_100%)]" style={{ transform: `translateY(${here * 100}%)` }} />}
+            {here >= 0 && <li aria-hidden className="marker absolute inset-x-0 top-0 h-12 bg-accent short:h-11 [clip-path:polygon(0_0,calc(100%-1.25rem)_0,100%_50%,calc(100%-1.25rem)_100%,0_100%)]" style={{ transform: `translateY(${here * 100}%)` }} />}
             {NAV.map((n, i) => (
               <li key={n.href}>
                 <Link href={n.href} aria-current={isOn(n.href) ? "page" : undefined}
-                  className={cx("group relative flex h-12 items-center gap-3 px-5 text-lg font-medium whitespace-nowrap -outline-offset-4", isOn(n.href) ? "text-coal" : "hover:bg-(--lift)")}>
+                  className={cx("group relative flex h-12 items-center gap-3 px-5 short:h-11 text-lg font-medium whitespace-nowrap -outline-offset-4", isOn(n.href) ? "text-coal" : "hover:bg-(--lift)")}>
                   <span className="data w-4 opacity-80" aria-hidden>{i + 1}</span><span className={cx("transition-transform duration-100", !isOn(n.href) && "group-hover:translate-x-1.5")}>{n.label}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
-        <div className="mt-auto p-5">
+        <div className="mt-auto p-5 short:py-2">
           <p className="truncate font-semibold">{ws.profile.display_name}</p>
           <p className="data mt-0.5 text-(--dim)" role="status">{SYNC[sync]}</p>
-          <button onClick={signOut} className="mt-3 flex min-h-10 items-center gap-2 font-medium hover:text-accent"><LogOut className="size-4" />Log out</button>
+          <button onClick={signOut} className="mt-3 flex min-h-10 items-center gap-2 font-medium short:mt-1 hover:text-accent"><LogOut className="size-4" />Log out</button>
         </div>
       </aside>
-      <header className="border-b-2 border-ink bg-coal px-4 py-2.5 text-paper lg:hidden print:hidden"><Logo href="/overview" /></header>
-      <main id="main" tabIndex={-1} className={cx("min-w-0 outline-none", path === "/map" ? "" : "px-4 pt-7 pb-24 sm:px-8 lg:px-10 lg:pb-16 print:p-0!")}>{children}</main>
+      <header className="flex h-13 items-center border-b-2 border-ink bg-coal px-4 text-paper lg:hidden print:hidden"><Logo small href="/overview" /></header>
+      <main id="main" tabIndex={-1} className={cx("min-w-0 outline-none", path === "/map" ? "" : "px-4 pb-24 sm:px-6 lg:pb-6 one:flex one:h-dvh one:flex-col one:overflow-y-auto print:p-0!")}>{children}</main>
 
       <nav aria-label="Main" className="on-ink fixed inset-x-0 bottom-0 z-40 bg-coal pb-[env(safe-area-inset-bottom)] text-paper lg:hidden print:hidden">
         {more && (

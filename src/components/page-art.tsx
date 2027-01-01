@@ -10,8 +10,8 @@ const ART = {
   settings: "M14 32H98V18H130V32H174V44H130V58H98V44H14ZM14 74H38V60H70V74H174V86H70V100H38V86H14ZM14 116H112V102H144V116H174V128H144V142H112V128H14Z",
 } as const;
 export type PageArt = keyof typeof ART;
-export const Art = ({ name }: { name: PageArt }) => (
-  <div aria-hidden className="absolute inset-y-0 right-0 hidden w-80 bg-coal text-accent [clip-path:polygon(5.5rem_0,100%_0,100%_100%,0_100%)] lg:block print:hidden">
-    <svg viewBox="0 0 188 148" className="absolute inset-y-4 right-6 my-auto h-[calc(100%-2rem)] max-h-36 w-44" preserveAspectRatio="xMaxYMid meet"><path d={ART[name]} fill="currentColor" fillRule="evenodd" /></svg>
+export const Art = ({ name, className }: { name: PageArt; className: string }) => (
+  <div aria-hidden className={`absolute inset-y-0 right-0 hidden w-28 bg-coal text-accent [clip-path:polygon(1.5rem_0,100%_0,100%_100%,0_100%)] print:hidden ${className}`}>
+    <svg viewBox="0 0 188 148" className="absolute inset-y-2.5 right-4 h-[calc(100%-1.25rem)] w-16" preserveAspectRatio="xMaxYMid meet"><path d={ART[name]} fill="currentColor" fillRule="evenodd" /></svg>
   </div>
 );

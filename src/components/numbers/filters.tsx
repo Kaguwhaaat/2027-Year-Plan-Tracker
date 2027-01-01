@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { fmt } from "@/lib/dates";
 import { NO_FILTERS, scopeTo, tidyFilters, type NumberFilters, type RangeKey } from "@/lib/numbers";
 import { PROGRESS_LABEL } from "@/lib/progress";
@@ -22,10 +23,11 @@ export function Filters({ ws, f, span, today, onChange }: { ws: Workspace; f: Nu
   const goals = scopeTo(ws, { category: f.category, type: f.type }).goals;
   const habits = scopeTo(ws, { category: f.category, type: f.type, goal: f.goal }).habits;
   const ranges: [RangeKey, string][] = [["4", "Last 4 weeks"], ["12", "Last 12 weeks"], ["26", "Last 26 weeks"], ...(today >= `${PLAN_YEAR}-01-01` ? [["year", `All of ${PLAN_YEAR}`] as [RangeKey, string]] : []), ["custom", "Choose dates"]];
+  const [open, setOpen] = useState(false);
   const used = f.category || f.goal || f.habit || f.type || f.range !== NO_FILTERS.range;
   return (
-    <section aria-label="Filters" className="border-2 border-ink bg-panel p-4">
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+    <section aria-label="Filters" className="mb-4 border-2 border-ink bg-panel p-3">
+      <div className={cx("mb-3 grid grid-cols-2 gap-3 lg:grid-cols-5", !open && "max-lg:hidden")}>
         <Pick label="Date range" className="max-lg:col-span-2" value={ranges.some(([k]) => k === f.range) ? f.range : "12"} options={ranges}
           onChange={(range) => set(range === "custom" ? { range, from: span.from, to: span.to } : { range: range as RangeKey, from: "", to: "" })} />
         <Pick label="Category" value={f.category} onChange={(category) => set({ category })} options={[["", "All categories"], ...ws.categories.map((c): [string, string] => [c.id, c.name]), ["none", "No category"]]} />
@@ -37,9 +39,12 @@ export function Filters({ ws, f, span, today, onChange }: { ws: Workspace; f: Nu
             <input type="date" className="input" max={today} value={f[k]} onChange={(e) => set({ [k]: e.target.value })} /></label>
         ))}
       </div>
-      <div className="mt-3 flex min-h-9 flex-wrap items-center justify-between gap-x-6 gap-y-2">
+      <div className="flex items-center justify-between gap-x-6 gap-y-2">
         <p aria-live="polite">Showing <strong>{fmt(span.from)}</strong> to <strong>{fmt(span.to)}</strong>.{f.goal && " A goal includes its sub-goals."}</p>
-        {used && <Button size="sm" variant="outline" onClick={() => onChange(NO_FILTERS)}>Clear filters</Button>}
+        <div className="flex shrink-0 flex-wrap justify-end gap-2">
+          <Button size="sm" variant="outline" className="lg:hidden" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? "Hide filters" : "Filters"}</Button>
+          {used && <Button size="sm" variant="outline" onClick={() => onChange(NO_FILTERS)}>Clear filters</Button>}
+        </div>
       </div>
     </section>
   );

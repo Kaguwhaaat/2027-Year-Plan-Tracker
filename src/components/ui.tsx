@@ -240,24 +240,20 @@ export function Switcher<T extends string>({ label, value, onChange, options }: 
     </div>
   );
 }
-/** The poster at the top of a page: a slab with its name, then a strip for what it says and does. `color` is a category's own. */
+/** The bar at the top of a page: a slab with its name, its drawing, then its buttons. `color` is a category's own. */
 export function PageHeader({ title, intro, children, art, tone = "main", color, kicker }: {
   title: string; intro?: ReactNode; children?: ReactNode; art: PageArt; tone?: "main" | "accent"; color?: string; kicker?: ReactNode;
 }) {
   return (
-    <header className="-mx-4 -mt-7 mb-9 border-b-4 border-ink sm:-mx-8 lg:-mx-10">
-      <div className={cx("relative overflow-hidden px-4 py-6 sm:px-8 sm:py-8 lg:py-10 lg:pr-84 lg:pl-10", !color && (tone === "main" ? "bg-main text-white" : "bg-accent text-ink"))}
+    <header className="-mx-4 mb-4 shrink-0 border-b-4 border-ink sm:-mx-6 lg:mb-5 lg:flex">
+      <div className={cx("relative flex min-w-0 flex-1 flex-col justify-center overflow-hidden px-4 py-2.5 sm:px-6 lg:min-h-18", !children ? "lg:pr-32" : title.length > 24 ? "2xl:pr-32" : "xl:pr-32", !color && (tone === "main" ? "bg-main text-white" : "bg-accent text-ink"))}
         style={color ? { background: hue(color), color: inkOn(color) } : undefined}>
-        <Art name={art} />
+        <Art name={art} className={!children ? "lg:block" : title.length > 24 ? "2xl:block" : "xl:block"} />
         {kicker}
-        <h1 className={cx("display cut break-words", title.length > 40 ? "text-4xl sm:text-5xl xl:text-6xl" : title.length > 24 ? "text-5xl sm:text-6xl xl:text-7xl" : "text-5xl sm:text-7xl xl:text-8xl")}>{title}</h1>
+        <h1 title={title.length > 40 ? title : undefined} className={cx("display cut break-words", title.length > 40 ? "line-clamp-2 text-xl xl:text-2xl" : title.length > 24 ? "text-2xl 2xl:text-3xl" : "text-3xl xl:text-4xl")}>{title}</h1>
+        {intro && <p className="mt-1 text-sm font-medium">{intro}</p>}
       </div>
-      {(intro || children) && (
-        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t-4 border-ink bg-panel px-4 py-4 sm:px-8 lg:px-10">
-          {intro && <div className="max-w-prose text-lg">{intro}</div>}
-          {children && <div className="flex flex-wrap gap-3">{children}</div>}
-        </div>
-      )}
+      {children && <div className="head-buttons flex flex-wrap content-center items-center gap-1.5 border-ink bg-panel px-4 py-2 max-lg:border-t-4 sm:gap-2 sm:px-6 lg:max-w-[62%] lg:border-l-4 lg:px-5">{children}</div>}
     </header>
   );
 }
@@ -265,7 +261,7 @@ export function Section({ title, action, children, className }: { title: string;
   return (
     <section className={className}>
       <div className="mb-3 flex min-h-10 flex-wrap items-center justify-between gap-3">
-        <h2 className="display bg-ink px-3 py-2 text-2xl text-paper sm:text-3xl">{title}</h2>
+        <h2 className="display bg-ink px-2.5 py-1.5 text-xl text-paper">{title}</h2>
         {action}
       </div>
       {children}

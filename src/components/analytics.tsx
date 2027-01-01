@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { z } from "@/lib/zod";
 import { activityByDay } from "@/lib/achievements";
 import { uid } from "@/lib/actions";
@@ -23,9 +23,12 @@ import { MonthNav } from "./month-grid";
 import { Filters } from "./numbers/filters";
 import { Heatmap, HeatLegend } from "./numbers/heatmap";
 import { Categories, Milestones, MonthOverview, YearOverview } from "./numbers/overviews";
-import { AreaField, Button, ButtonLink, cx, Empty, Form, PageHeader, ProgressBar, Section } from "./ui";
+import { Panes, type Pane } from "./panes";
+import { AreaField, Button, ButtonLink, cx, Empty, Form, PageHeader, ProgressBar } from "./ui";
 
 const PARTS = [["week", "By week"], ["goals", "Goals"], ["habits", "Habits"], ["categories", "Categories"], ["milestones", "Milestones"], ["month", "Month"], ["year", "Year"]] as const;
+
+const onHash = (f: () => void) => { window.addEventListener("hashchange", f); return () => window.removeEventListener("hashchange", f); };
 
 export function Analytics() {
   const { ws, today } = useWorkspace();
@@ -33,7 +36,11 @@ export function Analytics() {
   const query = useSearchParams().toString();
   const f = useMemo(() => tidyFilters(ws, readFilters(new URLSearchParams(query))), [ws, query]);
   // Filters live in the address, so a reload or a bookmark keeps them. No server round trip is needed.
-  const setFilters = (next: NumberFilters) => { const q = writeFilters(next); window.history.replaceState(null, "", q ? `${path}?${q}` : path); };
+  const asked = useSearchParams().get("part"), hash = useSyncExternalStore(onHash, () => location.hash.slice(1), () => "");
+  const at = PARTS.some(([id]) => id === asked) ? asked! : PARTS.some(([id]) => id === hash) ? hash : "week"; // older links used #month
+  const go = (next: NumberFilters, part: string) => { const q = new URLSearchParams(writeFilters(next)); if (part !== "week") q.set("part", part); window.history.replaceState(null, "", `${path}${q.size ? `?${q}` : ""}`); };
+  const setFilters = (next: NumberFilters) => go(next, at);
+  const setAt = (part: string) => go(f, part);
   const span = useMemo(() => resolveRange(f, today), [f, today]);
   const { from, to } = span;
   const [pickedMonth, setMonth] = useState<ISODate | null>(null); // null follows today, even past midnight
@@ -52,33 +59,28 @@ export function Analytics() {
   const clear = <Button variant="outline" onClick={() => setFilters(NO_FILTERS)}>Clear filters</Button>;
   const noHabit = f.habit ? "The habit filter doesn't apply here." : undefined;
 
-  return (
-    <>
-      <PageHeader art="numbers" title="Progress / The Numbers" intro="Drawn only from what you record. Each measure stands on its own, and nothing is rolled into one score." />
-      <Filters ws={ws} f={f} span={span} today={today} onChange={setFilters} />
-      <nav aria-label="On this page" className="mt-4 flex flex-wrap gap-x-5 gap-y-1">{PARTS.map(([id, l]) => <a key={id} href={`#${id}`} className="inline-flex min-h-10 items-center font-semibold underline underline-offset-4">{l}</a>)}</nav>
-
-      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-16">
-        <Part id="week" title="By week" how="Things done counts completed habit sessions, tasks, milestones and goals, plus each progress entry. Consistency is sessions done out of sessions due; paused days and sessions still open don't count. A first or last week cut short by your range counts only the days inside it.">
+  const parts: Record<(typeof PARTS)[number][0], Pick<Pane, "title" | "action" | "body">> = {
+    week: { title: "By week", body: <>
+          <About how="Things done counts completed habit sessions, tasks, milestones and goals, plus each progress entry. Consistency is sessions done out of sessions due; paused days and sessions still open don't count. A first or last week cut short by your range counts only the days inside it." />
           {!total.things && total.consistency === null ? <Empty title="Nothing recorded in this range" action={<><ButtonLink href="/tracker">Open Daily Tracker</ButtonLink>{clear}</>}>Finish a task, tick off a habit or log some progress. You can also widen the dates or clear the filters.</Empty> : <>
-            <p className="mb-5 text-lg"><strong>{total.things}</strong> {total.things === 1 ? "thing" : "things"} done on <strong>{total.activeDays}</strong> {total.activeDays === 1 ? "day" : "days"}.</p>
-            <div className="grid gap-8 xl:grid-cols-2">
+            <p className="mb-3 text-lg"><strong>{total.things}</strong> {total.things === 1 ? "thing" : "things"} done on <strong>{total.activeDays}</strong> {total.activeDays === 1 ? "day" : "days"}.</p>
+            <div className="grid gap-x-6 gap-y-5 @3xl:grid-cols-2">
               <Chart title="Things done each week"><TrendChart data={series("things")} name="Things done" /></Chart>
               <Chart title="Habit consistency each week">{total.consistency === null ? <p>No habit sessions were due in this range.</p> : <TrendChart kind="line" unit="%" max={100} data={series("consistency")} name="Consistency" />}</Chart>
               <Chart title="When you get things done"><TrendChart data={weekdayTotals(focus, from, to)} name="Things done" /></Chart>
               <Chart title="Hours logged each week">{f.habit ? <p>Hours belong to goals, so the habit filter leaves none to show.</p> : total.hours ? <TrendChart data={series("hours")} name="Time logged" unit="h" /> : <p>No time logged in this range. Goals measured by time add their hours here.</p>}</Chart>
             </div>
           </>}
-        </Part>
-
-        <Part id="goals" title="Goal progress" note={noHabit} how="Each goal uses its own yardstick, so these figures aren't comparable with one another. The list shows where goals stand today. The lines work out past progress against your plan as it is now, so adding a milestone or task today also lowers earlier points. A line starts at the goal's first record.">
+    </> },
+    goals: { title: "Goal progress", body: <>
+          <About note={noHabit} how="Each goal uses its own yardstick, so these figures aren't comparable with one another. The list shows where goals stand today. The lines work out past progress against your plan as it is now, so adding a milestone or task today also lowers earlier points. A line starts at the goal's first record." />
           <GoalProgress ws={ws} scoped={scoped} units={units} from={from} to={to} today={today} clear={clear} />
-        </Part>
-
-        <Part id="habits" title="Habit consistency" how="A day counts as missed only if your schedule asked for it. Weekly targets are judged by the week, never by the day. Consistency is sessions done out of sessions due in this range. Streaks in the table cover all time.">
+    </> },
+    habits: { title: "Habit consistency", body: <>
+          <About how="A day counts as missed only if your schedule asked for it. Weekly targets are judged by the week, never by the day. Consistency is sessions done out of sessions due in this range. Streaks in the table cover all time." />
           {habits.length ? <>
             <HeatLegend />
-            <div className={cx("grid grid-cols-[minmax(0,1fr)] gap-6", weeks.length <= 13 ? "xl:grid-cols-2" : weeks.length <= 27 && "2xl:grid-cols-2")}>{habits.map((d) => <Heatmap key={d.habit.id} d={d} units={units.get(d.habit.id) ?? []} from={from} to={to} today={today} startsOn={ws.profile.week_starts_on} />)}</div>
+            <div className={cx("grid grid-cols-[minmax(0,1fr)] gap-6", weeks.length <= 13 ? "@4xl:grid-cols-2" : weeks.length <= 27 && "@6xl:grid-cols-2")}>{habits.map((d) => <Heatmap key={d.habit.id} d={d} units={units.get(d.habit.id) ?? []} from={from} to={to} today={today} startsOn={ws.profile.week_starts_on} />)}</div>
             <h3 className="mt-8 mb-2 text-lg font-bold">Habit records</h3>
             <div className="panel overflow-x-auto" tabIndex={0} role="region" aria-label="Habit records table"><table className="w-full min-w-2xl text-left">
               <thead><tr className="border-b-2 border-ink">{["Habit", "Current streak", "Longest", "Completed", "7 days", "30 days"].map((t, i) => <th key={t} scope="col" className={i ? "p-3 text-right" : "p-3"}>{t}</th>)}</tr></thead>
@@ -87,42 +89,44 @@ export function Analytics() {
                   {[`${s.current} ${u}`, `${s.longest} ${u}`, s.total, s.week === null ? "New" : `${s.week}%`, s.month === null ? "New" : `${s.month}%`].map((v, i) => <td key={i} className="data p-3 text-right">{v}</td>)}</tr>; })}</tbody>
             </table></div>
           </> : <Empty title="No habits to show" action={ws.habits.length ? clear : <ButtonLink href="/tracker">Open Daily Tracker</ButtonLink>}>{ws.habits.length ? "No habit matches these filters." : "Add a habit and its calendar appears here."}</Empty>}
-        </Part>
-
-        <Part id="categories" title="Category breakdown" how="Everything recorded in your date range, under the category its goal belongs to. Work with no goal, or a goal with no category, sits under No category. Goals complete is a count of goals, not an average of their percentages.">
+    </> },
+    categories: { title: "Category breakdown", body: <>
+          <About how="Everything recorded in your date range, under the category its goal belongs to. Work with no goal, or a goal with no category, sits under No category. Goals complete is a count of goals, not an average of their percentages." />
           <Categories rows={categories} />
-        </Part>
-
-        <Part id="milestones" title="Milestone timeline" note={noHabit} how="Completed milestones appear if they were finished inside your date range. Overdue, upcoming and undated ones always appear.">
+    </> },
+    milestones: { title: "Milestone timeline", body: <>
+          <About note={noHabit} how="Completed milestones appear if they were finished inside your date range. Overdue, upcoming and undated ones always appear." />
           <Milestones items={milestoneTimeline(scoped, from, to, today)} ws={ws} today={today} />
-        </Part>
-
-        <Part id="month" title="Monthly overview" note="Uses the month you pick here, not the date range." action={<MonthNav month={month} onChange={(m) => setMonth(m === thisMonth ? null : m)} today={today} />} how="The smaller figure is the month before. A weekly habit target counts in the month its week ends. Goals that moved compares each goal at the start and end of the month.">
+    </> },
+    month: { title: "Monthly overview", action: <MonthNav month={month} onChange={(m) => setMonth(m === thisMonth ? null : m)} today={today} />, body: <>
+          <About note="Uses the month you pick here, not the date range." how="The smaller figure is the month before. A weekly habit target counts in the month its week ends. Goals that moved compares each goal at the start and end of the month." />
           <MonthOverview ws={focus} goalsFrom={scoped} units={units} month={month} today={today} />
           <p className="mt-6"><Link href={`/reports?period=${month.slice(0, 7)}`} className="font-semibold underline underline-offset-4">Open the {fmt(month, "MMMM")} report</Link></p>
           <div className="mt-8"><Review key={month} month={month} /></div>
-        </Part>
-
-        <Part id="year" title="Year overview" note="Covers the whole year, not the date range." how="Bars compare months by things done only. Every other column has its own unit, so read each one from top to bottom.">
+    </> },
+    year: { title: "Year overview", body: <>
+          <About note="Covers the whole year, not the date range." how="Bars compare months by things done only. Every other column has its own unit, so read each one from top to bottom." />
           <YearOverview ws={focus} units={units} today={today} days={days} />
-        </Part>
-      </div>
+    </> },
+  };
+
+  return (
+    <>
+      <PageHeader art="numbers" title="Progress / The Numbers" intro="Only what you record, never one blended score." />
+      <Filters ws={ws} f={f} span={span} today={today} onChange={setFilters} />
+      <Panes always label="Parts of The Numbers" at={at} onAt={setAt} panes={PARTS.map(([id, label]) => ({ id, label, ...parts[id] }))} />
     </>
   );
 }
 
-function Part({ id, title, note, how, action, children }: { id: string; title: string; note?: string; how: string; action?: ReactNode; children: ReactNode }) {
-  return (
-    <div id={id} className="min-w-0 scroll-mt-20 border-t-4 border-ink pt-4">
-      <Section title={title} action={action}>
-        {note && <p className="mb-3 font-medium">{note}</p>}
-        <details className="mb-5 max-w-prose"><summary className="inline-block text-sm font-medium underline underline-offset-4">How this is worked out</summary><p className="mt-2">{how}</p></details>
-        {children}
-      </Section>
-    </div>
-  );
-}
-const Chart = ({ title, children }: { title: string; children: ReactNode }) => <div className="min-w-0"><h3 className="mb-2 text-lg font-bold">{title}</h3><div className="panel p-4">{children}</div></div>;
+/** What a part covers and how its sums are done. It scrolls with the part, so it never takes room from the figures. */
+const About = ({ note, how }: { note?: string; how: string }) => (
+  <div className="mb-4">
+    {note && <p className="mb-1 font-medium">{note}</p>}
+    <details className="max-w-prose"><summary className="inline-block text-sm font-medium underline underline-offset-4">How this is worked out</summary><p className="mt-2">{how}</p></details>
+  </div>
+);
+const Chart = ({ title, children }: { title: string; children: ReactNode }) => <div className="min-w-0"><h3 className="mb-1.5 font-bold">{title}</h3><div className="panel p-3">{children}</div></div>;
 
 const MAX_LINES = 6;
 function GoalProgress({ ws, scoped, units, from, to, today, clear }: { ws: Workspace; scoped: Workspace; units: UnitMap; from: ISODate; to: ISODate; today: ISODate; clear: ReactNode }) {
@@ -158,7 +162,7 @@ function GoalProgress({ ws, scoped, units, from, to, today, clear }: { ws: Works
             className={cx("min-h-10 max-w-full border-2 border-ink px-3 py-1 text-left font-medium disabled:opacity-50", on.has(g.id) ? "bg-ink text-paper" : "bg-panel enabled:hover:bg-shade")}><span aria-hidden>{on.has(g.id) ? "✓ " : "+ "}</span>{g.title}</button>
         ))}</div>
         {on.size >= MAX_LINES && <p className="mb-4">Six is the most at once. Take one off to add another.</p>}
-        {shown.length ? <div className="grid gap-6 md:grid-cols-2 2xl:grid-cols-3">{shown.map((g) => {
+        {shown.length ? <div className="grid gap-6 @2xl:grid-cols-2 @6xl:grid-cols-3">{shown.map((g) => {
           const data = progressHistory(ws, g, units, from, to, today);
           const word = g.progress_type === "habits" ? "Consistency" : "Progress";
           return <Chart key={g.id} title={g.title}>{data.length < 2 ? <p>One day of records so far: {data[0]?.value ?? 0}%.</p> : <TrendChart kind="line" step={g.progress_type !== "habits"} unit="%" max={100} height={170} data={data} name={word} />}</Chart>;
