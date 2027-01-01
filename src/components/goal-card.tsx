@@ -16,7 +16,11 @@ export function GoalCard({ goal }: { goal: Goal }) {
   const next = nextMilestone(ws, goal.id);
   const color = cat?.color ?? "#6B6355";
   return (
-    <article className="panel relative flex flex-col transition-colors has-[a:hover]:bg-field">
+    <article className="panel leans relative flex flex-col has-[a:hover]:bg-field" onPointerMove={(e) => {
+      const b = e.currentTarget.getBoundingClientRect();
+      e.currentTarget.style.setProperty("--lean-x", (((e.clientX - b.left) / b.width) * 2 - 1).toFixed(2));
+      e.currentTarget.style.setProperty("--lean-y", (((e.clientY - b.top) / b.height) * 2 - 1).toFixed(2));
+    }}>
       <p className="data flex justify-between gap-3 border-b-2 border-ink px-4 py-1.5" style={{ background: hue(color), color: inkOn(color) }}>
         <span className="truncate">{cat?.name ?? "No category"}</span><span className="shrink-0">{STATUS_LABEL[goal.status]}</span>
       </p>

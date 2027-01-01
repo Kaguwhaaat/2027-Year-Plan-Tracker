@@ -27,7 +27,7 @@ export function Reflections() {
 
   return (
     <>
-      <PageHeader title="Reflections" intro="A record of how the year felt, next to the record of what you did. Write when it helps. Nothing here is required or scored." />
+      <PageHeader art="reflections" tone="accent" title="Reflections" intro="A record of how the year felt, next to the record of what you did. Write when it helps. Nothing here is required or scored." />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-12 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <Section title="Write">
           {ws.notes.length > 0 && <p className="mb-4 xl:hidden"><a href="#entries" className="font-semibold underline underline-offset-4">Skip to your entries</a></p>}

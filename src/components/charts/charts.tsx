@@ -1,6 +1,9 @@
 "use client";
 
+import { useRef } from "react";
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+
+import { useBuild } from "../use-build";
 
 export interface Point { label: string; value: number | null }
 const tick = { fill: "var(--muted)", fontSize: 12, fontFamily: "var(--font-plex)" };
@@ -12,6 +15,8 @@ interface Props { data: Point[]; name: string; unit?: string; kind?: "bar" | "li
 
 /** One measure over time. Every chart carries the same numbers as a table. */
 export function TrendChart({ data, name, unit = "", kind = "bar", max, height = 210, step }: Props) {
+  const ref = useRef<HTMLElement>(null);
+  useBuild(ref, kind);
   const axes = [
     <CartesianGrid key="g" vertical={false} stroke="var(--shade)" />,
     <XAxis key="x" dataKey="label" tick={tick} tickLine={false} axisLine={{ stroke: "var(--ink)", strokeWidth: 2 }} minTickGap={18} />,
@@ -20,8 +25,8 @@ export function TrendChart({ data, name, unit = "", kind = "bar", max, height = 
   const format = (v: unknown) => [`${v}${unit === "%" ? "%" : unit && ` ${unit}`}`, name] as [string, string];
   const margin = { top: 8, right: 22, bottom: 0, left: 0 };
   return (
-    <figure>
-      <div style={{ height }} aria-hidden>
+    <figure ref={ref}>
+      <div style={{ height }} className="on-scroll-chart" aria-hidden>
         <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 400, height }}>
           {kind === "bar" ? (
             <BarChart data={data} margin={margin} accessibilityLayer={false}>{axes}

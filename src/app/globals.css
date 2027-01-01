@@ -42,7 +42,7 @@
 @layer components {
   .display { font-family: var(--font-display); text-transform: uppercase; line-height: 1; letter-spacing: 0.005em; text-wrap: balance; }
   .data { font-family: var(--font-mono); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
-  .panel { border: 2px solid var(--ink); background: var(--panel); }
+  .panel { border: 3px solid var(--ink); background: var(--panel); }
   .input {
     width: 100%; min-height: 2.75rem; border: 2px solid var(--ink); background: var(--field); padding: 0.5rem 0.75rem;
     &[aria-invalid="true"] { border-color: var(--danger); }
@@ -83,6 +83,27 @@
   /* It only keeps going where there is a button to stop it. */
   [data-stage] .hoist { animation-iteration-count: infinite; }
 }
+/* Everyday pages: everything here answers something the person just did. */
+@layer components {
+  /* A goal card slides towards the pointer and its shadow falls the other way. */
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .leans { transition: translate 0.12s, box-shadow 0.12s, background-color 0.1s; }
+    .leans:hover { translate: calc(var(--lean-x, 0) * 4px) calc(var(--lean-y, 0) * 4px); box-shadow: calc(var(--lean-x, 0) * -9px) calc(var(--lean-y, 0) * -9px) 0 var(--ink); }
+  }
+  .edged { transition: box-shadow 0.12s steps(3); }
+  .edged:hover { box-shadow: inset 7px 0 0 var(--mark); }
+  .struck { animation: struck 0.24s steps(4); }
+  .stamped { animation: stamped 0.95s forwards; pointer-events: none; }
+  /* Progress is laid in courses, with a joint every tenth. */
+  .coursed::after { content: ""; position: absolute; inset: 0 -2px 0 0; background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), var(--ink) calc(10% - 2px) 10%); }
+  .filling { transition: width 0.4s steps(8); animation: cut 0.5s steps(10) backwards; }
+  .inked { animation: inked 0.7s steps(16) backwards; }
+  .node { transition: opacity 0.15s, box-shadow 0.1s; }
+  .node:hover { box-shadow: 5px 5px 0 var(--ink); }
+}
+@keyframes struck { from { scale: 1.5; } }
+@keyframes stamped { 0% { opacity: 0; transform: translateY(-50%) rotate(-7deg) scale(1.9); } 14%, 78% { opacity: 1; transform: translateY(-50%) rotate(-7deg); } 79%, 100% { opacity: 0; transform: translateY(-50%) rotate(-7deg); } }
+@keyframes inked { from { stroke-dasharray: 1; stroke-dashoffset: 1; } to { stroke-dasharray: 1; stroke-dashoffset: 0; } }
 @keyframes laying { 0% { opacity: 0; transform: translateY(-16px); } 10%, 100% { opacity: 1; transform: none; } }
 @keyframes tower { from { transform: translateY(260px); } }
 @keyframes hoist { 20% { transform: translateX(0); } 45%, 60% { transform: translateX(86px); } 90%, 100% { transform: translateX(0); } }
@@ -137,6 +158,12 @@
   .on-scroll-draw[data-wait] path { stroke-dashoffset: 1; }
   .on-scroll-stamp[data-wait] { opacity: 0; }
   .on-scroll-city[data-wait] .tower { transform: translateY(260px); animation: none; }
+  .on-scroll-chart .recharts-bar-rectangle path { transform-box: fill-box; transform-origin: bottom; }
+  .on-scroll-chart[data-wait] .recharts-bar-rectangle path { transform: scaleY(0); }
+  .on-scroll-chart[data-wait] .recharts-line { clip-path: inset(0 100% 0 0); }
+  .on-scroll-chart[data-built] .recharts-bar-rectangle path { animation: erect 0.45s steps(7) backwards; }
+  .on-scroll-chart[data-built] .recharts-bar-rectangle:nth-child(even) path { animation-delay: 0.12s; }
+  .on-scroll-chart[data-built] .recharts-line { animation: cut 0.8s steps(16) backwards; }
   .on-scroll-draw[data-built] path { animation: ink 1.1s steps(22) backwards; }
   .on-scroll-stamp[data-built] { animation: slam 0.28s steps(4) backwards; }
   .on-scroll-slab[data-built] { animation: slab 0.35s steps(6) backwards; }

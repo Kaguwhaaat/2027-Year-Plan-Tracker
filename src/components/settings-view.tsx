@@ -48,7 +48,7 @@ export function SettingsView() {
 
   return (
     <>
-      <PageHeader title="Settings" />
+      <PageHeader art="settings" tone="accent" title="Settings" />
       <div className="grid max-w-5xl gap-12">
         <Row title="Look"><ThemePicker /></Row>
         <Row title="You and your year">
@@ -80,4 +80,4 @@ export function SettingsView() {
     </>
   );
 }
-const Row = ({ title, children }: { title: string; children: ReactNode }) => <section className="grid gap-4 border-t-2 border-ink pt-5 lg:grid-cols-[14rem_minmax(0,1fr)]"><h2 className="display text-2xl">{title}</h2><div>{children}</div></section>;
+const Row = ({ title, children }: { title: string; children: ReactNode }) => <section className="grid gap-4 border-t-4 border-ink pt-5 first:border-t-0 first:pt-0 lg:grid-cols-[14rem_minmax(0,1fr)]"><h2 className="display text-2xl">{title}</h2><div>{children}</div></section>;

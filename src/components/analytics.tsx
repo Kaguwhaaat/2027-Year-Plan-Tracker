@@ -54,7 +54,7 @@ export function Analytics() {
 
   return (
     <>
-      <PageHeader title="Progress / The Numbers" intro="Drawn only from what you record. Each measure stands on its own, and nothing is rolled into one score." />
+      <PageHeader art="numbers" title="Progress / The Numbers" intro="Drawn only from what you record. Each measure stands on its own, and nothing is rolled into one score." />
       <Filters ws={ws} f={f} span={span} today={today} onChange={setFilters} />
       <nav aria-label="On this page" className="mt-4 flex flex-wrap gap-x-5 gap-y-1">{PARTS.map(([id, l]) => <a key={id} href={`#${id}`} className="inline-flex min-h-10 items-center font-semibold underline underline-offset-4">{l}</a>)}</nav>
 
@@ -140,7 +140,7 @@ function GoalProgress({ ws, scoped, units, from, to, today, clear }: { ws: Works
     <>
       <div className="grid gap-6">{groups.map((c) => (
         <section key={c.id} aria-label={c.name}>
-          <h3 className="flex items-center gap-3 border-2 border-b-0 border-ink bg-panel px-4 py-2.5 text-lg font-bold"><span aria-hidden className={cx("size-4 border-2 border-ink", c.id === "none" && "hatch")} style={{ backgroundColor: hue(c.color) }} />{c.name}<span className="data ml-auto font-normal whitespace-nowrap">{c.goals.filter(({ g }) => g.status === "completed").length} of {c.goals.length} complete</span></h3>
+          <h3 className="flex items-center gap-3 border-3 border-b-0 border-ink bg-panel px-4 py-2.5 text-lg font-bold"><span aria-hidden className={cx("size-4 border-2 border-ink", c.id === "none" && "hatch")} style={{ backgroundColor: hue(c.color) }} />{c.name}<span className="data ml-auto font-normal whitespace-nowrap">{c.goals.filter(({ g }) => g.status === "completed").length} of {c.goals.length} complete</span></h3>
           <ul className="panel divide-y-2 divide-ink">{c.goals.map(({ g, p }) => (
             <li key={g.id} className="grid items-center gap-x-6 gap-y-2 p-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_9rem]">
               <div className="min-w-0"><Link href={`/goals/${g.id}`} className="inline-block py-0.5 font-semibold hover:underline">{g.title}</Link><p className="data text-muted">{g.status === "completed" ? "Completed. " : ""}{PROGRESS_LABEL[g.progress_type]}: {p.detail}</p></div>

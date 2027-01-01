@@ -18,7 +18,7 @@ import { useWorkspace } from "../app/workspace-provider";
 import { useComposer } from "../forms/composer";
 import { Button, cx, IconButton, Modal, Switcher } from "../ui";
 import { buildModel, parentTitle, type Filters, type MapModel } from "./model";
-import { edgeTypes, nodeTypes, type LineEdge, type MapNode } from "./nodes";
+import { drawLines, edgeTypes, nodeTypes, type LineEdge, type MapNode } from "./nodes";
 import { SidePanel } from "./side-panel";
 import { TreeList } from "./tree-list";
 
@@ -64,7 +64,7 @@ function Workspace() {
   return (
     <div className="flex h-[calc(100dvh-7.6rem)] flex-col lg:h-dvh">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b-4 border-ink bg-paper px-4 py-3">
-        <h1 className="display mr-auto text-3xl sm:text-4xl 2xl:mr-0">The Year Map</h1>
+        <h1 className="display cut -mt-3 mr-auto -ml-4 bg-main px-4 py-3 2xl:-mb-3 text-3xl text-white sm:text-4xl 2xl:mr-0">The Year Map</h1>
         <Switcher label="Map view" value={view} onChange={(v) => saveSettings(chooseView(v, phone))} options={[{ value: "canvas", label: "Canvas" }, { value: "list", label: "List" }]} />
         <form className="flex min-w-0 flex-1 flex-wrap gap-2 max-2xl:order-last max-2xl:basis-full" onSubmit={(e) => { e.preventDefault(); search(); }}>
           <label className="relative min-w-32 flex-1"><span className="sr-only">Search the map</span><Search className="absolute top-3 left-3 size-5 text-muted" aria-hidden />
@@ -100,18 +100,19 @@ function Canvas({ model, selected, onSelect, onConnect, saveSettings, toggle, ti
   const flow = useReactFlow();
   const s = ws.profile.map_settings;
   const [edge, setEdge] = useState<string | null>(null);
+  useEffect(() => { drawLines(1500); return () => drawLines(Infinity); }, []);
   const [start] = useState(s.viewport); // only read once; React Flow owns the viewport afterwards
 
   const positions = useMemo(() => resolvePositions(model.all, s.year), [model.all, s.year]);
   const derived = useMemo<MapNode[]>(() => {
     const count = (k: string) => (model.kids.get(k) ?? []).filter((n) => !model.archived.has(n.key)).length;
     return [
-      { id: "year", type: "year", position: positions.get("year")!, ariaLabel: "2027, the centre of the map", data: { children: count("year"), collapsed: Boolean(s.yearCollapsed), onToggle: () => saveSettings({ yearCollapsed: !s.yearCollapsed }) } },
+      { id: "year", type: "year", position: positions.get("year")!, ariaLabel: "2027, the centre of the map", data: { children: count("year"), collapsed: Boolean(s.yearCollapsed), onToggle: () => { drawLines(600); saveSettings({ yearCollapsed: !s.yearCollapsed }); } } },
       ...model.visible.map((n): MapNode => {
         const d = model.describe(n);
         return {
           id: n.key, type: "item", position: positions.get(n.key)!, ariaLabel: `${d.label}: ${d.title}`,
-          data: { ...d, type: n.ref.type, color: model.color(n), children: count(n.key), collapsed: n.entity.map_collapsed, dim: !model.matches(n), onToggle: () => toggle(n) },
+          data: { ...d, type: n.ref.type, color: model.color(n), children: count(n.key), collapsed: n.entity.map_collapsed, dim: !model.matches(n), onToggle: () => { drawLines(600); toggle(n); } },
         };
       }),
     ];

@@ -8,7 +8,8 @@ import {
 } from "react";
 import type { z } from "@/lib/zod";
 import type { Progress } from "@/lib/progress";
-import { hue } from "@/lib/theme";
+import { hue, inkOn } from "@/lib/theme";
+import { Art, type PageArt } from "./page-art";
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(" ");
 
@@ -175,8 +176,8 @@ export function ColorField({ label, name, value, inherit }: { label: string; nam
 export function ProgressBar({ percent, label }: { percent: number | null; label: string }) {
   return (
     <div role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent ?? undefined}
-      aria-valuetext={percent === null ? "Nothing to measure yet" : `${percent}%`} className="hatch h-4 border-2 border-ink bg-field">
-      <div className={cx("h-full transition-[width] duration-300", percent === 100 ? "bg-accent" : "bg-mark")} style={{ width: `${percent ?? 0}%` }} />
+      aria-valuetext={percent === null ? "Nothing to measure yet" : `${percent}%`} className="coursed hatch relative h-5 border-2 border-ink bg-field">
+      <div className={cx("filling h-full", percent === 100 ? "bg-accent" : "bg-mark")} style={{ width: `${percent ?? 0}%` }} />
     </div>
   );
 }
@@ -197,7 +198,7 @@ export function Tag({ children, tone = "plain" }: { children: ReactNode; tone?: 
 }
 export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="hatch border-2 border-dashed border-ink p-1.5">
+    <div className="hatch border-3 border-dashed border-ink p-1.5">
       <div className="bg-paper p-6">
         <h3 className="display text-2xl">{title}</h3>
         <p className="mt-1.5 max-w-prose">{children}</p>
@@ -206,10 +207,13 @@ export function Empty({ title, children, action }: { title: string; children: Re
     </div>
   );
 }
-export function CheckBox({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
+export function CheckBox({ checked, onChange, label, disabled, stamp }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean; stamp?: string }) {
+  // Only a tick made here is stamped. One that was already there when the page opened stays quiet.
+  const [hit, setHit] = useState(false);
   return (
-    <button type="button" role="checkbox" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)}
-      className={cx("grid size-9 shrink-0 place-items-center border-2 border-ink transition-colors disabled:opacity-40", checked ? "bg-accent" : "bg-field hover:bg-shade")}>
+    <button type="button" role="checkbox" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => { setHit(!checked); onChange(!checked); }}
+      className={cx("relative grid size-9 shrink-0 place-items-center border-2 border-ink transition-colors disabled:opacity-40", checked ? "bg-accent" : "bg-field hover:bg-shade", checked && hit && "struck")}>
+      {stamp && checked && hit && <span aria-hidden className="stamped display absolute top-1/2 left-full z-10 ml-3 border-3 border-ink bg-accent px-2.5 py-1 text-2xl">{stamp}</span>}
       <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="var(--ink)" strokeWidth="4" strokeLinecap="square" aria-hidden>
         <path d="M5 13l5 5L19 7" pathLength={1} strokeDasharray={1} strokeDashoffset={checked ? 0 : 1} className="transition-[stroke-dashoffset] duration-200" opacity={checked ? 1 : 0} />
       </svg>
@@ -226,14 +230,24 @@ export function Switcher<T extends string>({ label, value, onChange, options }: 
     </div>
   );
 }
-export function PageHeader({ title, intro, children }: { title: string; intro?: ReactNode; children?: ReactNode }) {
+/** The poster at the top of a page: a slab with its name, then a strip for what it says and does. `color` is a category's own. */
+export function PageHeader({ title, intro, children, art, tone = "main", color, kicker }: {
+  title: string; intro?: ReactNode; children?: ReactNode; art: PageArt; tone?: "main" | "accent"; color?: string; kicker?: ReactNode;
+}) {
   return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 border-b-4 border-ink pb-5">
-      <div className="max-w-3xl">
-        <h1 className="display text-5xl sm:text-6xl xl:text-7xl">{title}</h1>
-        {intro && <p className="mt-3 max-w-prose text-lg">{intro}</p>}
+    <header className="-mx-4 -mt-7 mb-9 border-b-4 border-ink sm:-mx-8 lg:-mx-10">
+      <div className={cx("relative overflow-hidden px-4 py-6 sm:px-8 sm:py-8 lg:py-10 lg:pr-84 lg:pl-10", !color && (tone === "main" ? "bg-main text-white" : "bg-accent text-ink"))}
+        style={color ? { background: hue(color), color: inkOn(color) } : undefined}>
+        <Art name={art} />
+        {kicker}
+        <h1 className={cx("display cut break-words", title.length > 40 ? "text-4xl sm:text-5xl xl:text-6xl" : title.length > 24 ? "text-5xl sm:text-6xl xl:text-7xl" : "text-5xl sm:text-7xl xl:text-8xl")}>{title}</h1>
       </div>
-      {children && <div className="flex flex-wrap gap-3">{children}</div>}
+      {(intro || children) && (
+        <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t-4 border-ink bg-panel px-4 py-4 sm:px-8 lg:px-10">
+          {intro && <div className="max-w-prose text-lg">{intro}</div>}
+          {children && <div className="flex flex-wrap gap-3">{children}</div>}
+        </div>
+      )}
     </header>
   );
 }
@@ -241,7 +255,7 @@ export function Section({ title, action, children, className }: { title: string;
   return (
     <section className={className}>
       <div className="mb-3 flex min-h-10 flex-wrap items-center justify-between gap-3">
-        <h2 className="display text-2xl sm:text-3xl">{title}</h2>
+        <h2 className="display bg-ink px-3 py-2 text-2xl text-paper sm:text-3xl">{title}</h2>
         {action}
       </div>
       {children}
