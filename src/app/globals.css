@@ -76,6 +76,11 @@
   .press-deep:hover:not(:disabled, :focus-visible) { box-shadow: 7px 7px 0 var(--ink); }
   .press:active:not(:disabled) { translate: 2px 2px; box-shadow: none; }
   .marker { transition: transform 0.18s steps(5); }
+  /* The logo: point at it and the last brick is lowered into place. */
+  .crane-brick, .crane-cable { transition: transform 0.25s steps(5); }
+  .crane-cable { transform-box: fill-box; transform-origin: top; }
+  .crane:is(:hover, :focus-visible) .crane-brick { transform: translateY(10px); }
+  .crane:is(:hover, :focus-visible) .crane-cable { transform: scaleY(1.46); }
   /* Letters cut out of the page. */
   .hollow { -webkit-text-fill-color: transparent; -webkit-text-stroke: 2px currentColor; }
   .laying { animation: laying 2.2s steps(20) infinite backwards; }

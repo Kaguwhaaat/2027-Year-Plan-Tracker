@@ -69,6 +69,7 @@ Experimental editorial constructivism with digital brutalism. Tokens live in `sr
   - Only things that open when clicked lean or lift. Map lines draw when the map or a branch opens (`drawLines`), not when panning brings them into view.
   - Charts wait for the reader with `useBuild`; their numbers never change on the way.
   - Pages rendered on the server can't call helpers from `ui.tsx`, such as `cx`. The build doesn't catch this; opening the page does.
+- Logo: `Crane` and `Logo` in `src/components/logo.tsx`, where the 7 is a crane lowering the last brick into the 0. It takes the text colour around it and has real holes, so it needs no version per background. `icon.svg` is the small version, on a 2-unit grid so it stays sharp at 16px. `apple-icon.png` and `opengraph-image.png` are pictures of the same shapes: redraw them if the logo changes.
 - Signature: "2027" drawn in 365 bricks, one per day.
 - Works from 375px up, by keyboard, and with reduced motion. Never rely on colour alone.
 
@@ -132,7 +133,7 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 | 11 Interactive story: card pack, reveals, carousel, scroll effects | Built, no database change |
 | 12A Motion and brutalist style: landing page, buttons, menu, loading, sign-in | Built, no database change |
 | 12B The same for Overview, goals, tracker, map and the other pages | Built, no database change |
-| 13 Own colour scheme, any colour for items, logo | Colours built. `20270104000000_own_scheme.sql` has to be run on the live database; until then a mixed scheme stays on the device. Logo: three ideas drawn, the owner is choosing |
+| 13 Own colour scheme, any colour for items, logo | Colours built. `20270104000000_own_scheme.sql` has to be run on the live database; until then a mixed scheme stays on the device. Logo: the crane, chosen by the owner, is in place everywhere |
 | 14 Everyday pages fit one screen: panels scroll on desktop, tabs on phones, slimmer headers | Agreed in outline, not started |
 | 15 Livelier, interactive Analytics | Agreed in outline, not started |
 | 16 3D view of the Year Map, beside Canvas and List | Agreed in outline, not started |

@@ -10,6 +10,7 @@ import { YearWall } from "../year-wall";
 import { City } from "./city";
 import { Bars, Columns, peakText, SourceTag, spanText } from "./parts";
 import { Barcode, Checker, Cross } from "./poster";
+import { Crane } from "../logo";
 import { useBuild } from "../use-build";
 
 const VIEW = { angle: 0.6, pitch: 0.42, distance: 10, y: 0.08 };
@@ -32,7 +33,7 @@ export function ReportDocument({ r, notes, today, days, name }: { r: Report; not
   return (
     <article ref={page} className="report grid grid-cols-[minmax(0,1fr)] gap-12 print:gap-8">
       <header className="poster relative overflow-hidden border-8 border-ink bg-main text-white">
-        <div className="flex items-center justify-between gap-4 border-b-8 border-ink bg-ink px-4 py-2 sm:px-6"><p className="font-semibold">{name ? `${name}: ` : ""}The year under construction</p><Cross className="shrink-0" /></div>
+        <div className="flex items-center justify-between gap-4 border-b-8 border-ink bg-ink px-4 py-2 sm:px-6"><div className="flex min-w-0 items-end gap-3"><Crane className="w-20 shrink-0" /><p className="min-w-0 leading-tight font-semibold break-words">{name ? `${name}: ` : ""}The year under construction</p></div><Cross className="shrink-0" /></div>
         <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] print:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
           <div className="relative z-10 min-w-0 p-4 sm:p-6">
             <h2 className="display text-[clamp(4.5rem,21vw,11rem)] leading-[0.86] md:text-[clamp(5rem,10vw,10rem)] print:text-[8.5rem]">{p.label.split(" ").map((w) => <span key={w} className="block w-max">{w} </span>)}</h2>
