@@ -26,7 +26,7 @@ export function YearWall({ days, today, animate, className, tone = "ink", stacke
         return (
           <rect key={b.date} x={at(b).x * W + GAP / 2} y={at(b).y * H + GAP / 2} width={W - GAP} height={H - GAP}
             fill={now ? "var(--accent)" : on ? solid : "transparent"} stroke={on || now ? "none" : today && b.date < today ? "var(--muted)" : "var(--rule)"} strokeWidth={0.8}
-            className={animate ? "lay" : undefined} style={animate ? { animationDelay: `${i * 4}ms` } : undefined}>
+            className={animate ? "lay brick" : undefined} style={animate ? { animationDelay: `${i * 4}ms` } : undefined}>
             {days && <title>{`${fmt(b.date)}: ${now ? "today, " : ""}${days.get(b.date) ?? "nothing"} recorded`}</title>}
           </rect>
         );
