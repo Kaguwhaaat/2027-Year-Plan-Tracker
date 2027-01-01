@@ -29,6 +29,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const [more, setMore] = useState(false);
   const isOn = (href: string) => path === href || path.startsWith(`${href}/`);
   const ready = ws.profile.onboarded_at;
+  const here = NAV.findIndex((n) => isOn(n.href)), tab = here < 4 ? here : more ? -1 : 4;
 
   useEffect(() => { if (!ready) router.replace("/onboarding"); }, [ready, router]);
   if (!ready) return <LoadingScreen />;
@@ -39,13 +40,13 @@ export function Shell({ children }: { children: ReactNode }) {
       <aside className="on-ink sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-coal text-paper lg:flex print:hidden!">
         <Logo href="/overview" className="p-5 pb-8" />
         <nav aria-label="Main">
-          <ul>
+          <ul className="relative">
+            {here >= 0 && <li aria-hidden className="marker absolute inset-x-0 top-0 h-12 bg-accent [clip-path:polygon(0_0,calc(100%-1.25rem)_0,100%_50%,calc(100%-1.25rem)_100%,0_100%)]" style={{ transform: `translateY(${here * 100}%)` }} />}
             {NAV.map((n, i) => (
               <li key={n.href}>
                 <Link href={n.href} aria-current={isOn(n.href) ? "page" : undefined}
-                  className={cx("flex min-h-12 items-center gap-3 px-5 text-lg font-medium -outline-offset-4 transition-colors",
-                    isOn(n.href) ? "bg-accent text-ink [clip-path:polygon(0_0,calc(100%-1.25rem)_0,100%_50%,calc(100%-1.25rem)_100%,0_100%)]" : "hover:bg-(--lift)")}>
-                  <span className="data w-4 opacity-80" aria-hidden>{i + 1}</span>{n.label}
+                  className={cx("group relative flex h-12 items-center gap-3 px-5 text-lg font-medium whitespace-nowrap -outline-offset-4", isOn(n.href) ? "text-coal" : "hover:bg-(--lift)")}>
+                  <span className="data w-4 opacity-80" aria-hidden>{i + 1}</span><span className={cx("transition-transform duration-100", !isOn(n.href) && "group-hover:translate-x-1.5")}>{n.label}</span>
                 </Link>
               </li>
             ))}
@@ -73,16 +74,17 @@ export function Shell({ children }: { children: ReactNode }) {
             <li><button onClick={signOut} className="flex min-h-13 w-full items-center gap-3 px-5 font-medium"><LogOut className="size-5" />Log out</button></li>
           </ul>
         )}
-        <ul className="grid grid-cols-5">
+        <ul className="relative grid grid-cols-5">
+          {tab >= 0 && <li aria-hidden className="marker absolute inset-y-0 left-0 w-1/5 bg-accent" style={{ transform: `translateX(${tab * 100}%)` }} />}
           {NAV.slice(0, 4).map((n) => (
             <li key={n.href}>
-              <Link href={n.href} onClick={() => setMore(false)} aria-current={isOn(n.href) ? "page" : undefined} className={cx("grid min-h-15 place-content-center justify-items-center gap-0.5 text-xs font-medium -outline-offset-4", isOn(n.href) && "bg-accent text-ink")}>
+              <Link href={n.href} onClick={() => setMore(false)} aria-current={isOn(n.href) ? "page" : undefined} className={cx("relative grid min-h-15 place-content-center justify-items-center gap-0.5 text-xs font-medium -outline-offset-4", isOn(n.href) && "text-coal")}>
                 <n.icon className="size-5" />{n.short ?? n.label}
               </Link>
             </li>
           ))}
           <li>
-            <button aria-expanded={more} onClick={() => setMore(!more)} className={cx("grid min-h-15 w-full place-content-center justify-items-center gap-0.5 text-xs font-medium -outline-offset-4", !more && NAV.slice(4).some((n) => isOn(n.href)) && "bg-accent text-ink")}>
+            <button aria-expanded={more} onClick={() => setMore(!more)} className={cx("relative grid min-h-15 w-full place-content-center justify-items-center gap-0.5 text-xs font-medium -outline-offset-4", tab === 4 && "text-coal")}>
               <Ellipsis className="size-5" />More
             </button>
           </li>

@@ -22,7 +22,7 @@ const VARIANT = {
 const SIZE = { sm: "min-h-9 px-3 text-sm", md: "min-h-11 px-4", lg: "min-h-14 px-6 text-lg" };
 type ButtonStyle = { variant?: keyof typeof VARIANT; size?: keyof typeof SIZE };
 const buttonClass = ({ variant = "primary", size = "md" }: ButtonStyle, extra?: string) =>
-  cx("inline-flex items-center justify-center gap-2 border-2 font-semibold transition-colors duration-150 active:translate-y-px disabled:opacity-50", VARIANT[variant], SIZE[size], extra);
+  cx("inline-flex items-center justify-center gap-2 border-2 font-semibold disabled:opacity-50", variant !== "ghost" && "press", size === "lg" && "press-deep", VARIANT[variant], SIZE[size], extra);
 
 export function Button({ variant, size, className, type = "button", ...p }: ButtonStyle & ButtonHTMLAttributes<HTMLButtonElement>) {
   return <button type={type} className={buttonClass({ variant, size }, className)} {...p} />;
@@ -31,7 +31,7 @@ export function ButtonLink({ variant, size, className, ...p }: ButtonStyle & Com
   return <Link className={buttonClass({ variant, size }, className as string)} {...p} />;
 }
 export function IconButton({ label, className, ...p }: { label: string } & ButtonHTMLAttributes<HTMLButtonElement>) {
-  return <button type="button" aria-label={label} title={label} className={cx("grid size-10 shrink-0 place-items-center border-2 border-transparent transition-colors hover:border-ink disabled:opacity-40", className)} {...p} />;
+  return <button type="button" aria-label={label} title={label} className={cx("grid size-10 shrink-0 place-items-center border-2 border-transparent transition-[border-color,scale] duration-100 hover:border-ink active:scale-90 disabled:opacity-40", className)} {...p} />;
 }
 
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {

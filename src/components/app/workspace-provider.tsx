@@ -208,14 +208,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   );
 }
 
+const WALL = [3, 2, 1, 0].flatMap((row) => (row % 2 ? [[1, 42], [45, 42], [89, 42], [133, 42]] : [[1, 20], [23, 42], [67, 42], [111, 42], [155, 20]]).map(([x, w]) => [x, row * 20 + 1, w]));
 export function LoadingScreen() {
   return (
     <div role="status" className="grid min-h-dvh place-items-center">
       <div>
-        <div className="flex gap-1" aria-hidden>
-          {[0, 1, 2, 3, 4].map((i) => <span key={i} className="lay h-4 w-9 bg-mark" style={{ animationDelay: `${i * 120}ms` }} />)}
-        </div>
-        <p className="mt-3">Opening your plan</p>
+        {/* A small wall, laid brick by brick until the plan is ready. */}
+        <svg viewBox="0 0 176 80" aria-hidden className="w-44">{WALL.map(([x, y, w], i) => <rect key={i} x={x} y={y} width={w} height={17} fill={i % 7 === 3 ? "var(--accent)" : "var(--mark)"} className="laying" style={{ animationDelay: `${i * 70}ms` }} />)}</svg>
+        <p className="display mt-5 text-3xl">Opening your plan</p>
       </div>
     </div>
   );

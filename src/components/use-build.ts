@@ -11,9 +11,11 @@ export function useBuild(ref: RefObject<HTMLElement | null>, changed: unknown) {
     const parts = [...root.querySelectorAll<HTMLElement>('[class*="on-scroll-"]:not([data-built])')];
     const eye = new IntersectionObserver((seen) => seen.forEach((e) => {
       if (!e.isIntersecting) return;
-      const part = e.target.firstElementChild as HTMLElement;
-      delete part.dataset.wait;
-      part.dataset.built = "";
+      for (const part of e.target.children as HTMLCollectionOf<HTMLElement>) {
+        if (part.dataset.wait === undefined) continue;
+        delete part.dataset.wait;
+        part.dataset.built = "";
+      }
       eye.unobserve(e.target);
     }), { rootMargin: "0px 0px -8% 0px" });
     // The parent is watched, because a part that has been slid or cut away has no visible area of its own.

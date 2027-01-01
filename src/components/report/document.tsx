@@ -10,7 +10,7 @@ import { YearWall } from "../year-wall";
 import { City } from "./city";
 import { Bars, Columns, peakText, SourceTag, spanText } from "./parts";
 import { Barcode, Checker, Cross } from "./poster";
-import { useBuild } from "./use-build";
+import { useBuild } from "../use-build";
 
 const VIEW = { angle: 0.6, pitch: 0.42, distance: 10, y: 0.08 };
 

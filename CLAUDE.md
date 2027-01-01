@@ -39,7 +39,7 @@ Next.js App Router, React, TypeScript, Tailwind 4, Supabase, React Flow, Rechart
 - The story's touchable parts are in `src/components/report/play.tsx`: guesses, the card pack, the cards and the goal carousel. `storyGuess` in `reports.ts` decides what is asked: every choice is real, and nothing is asked when the top two are level. Guesses are never saved or scored.
   - Left to play, each one opens itself and the story moves on. Once the reader is handling something (`held`), it waits for them. Back, Next and the arrow keys always skip.
   - A swipe inside the pack or carousel must not reach the dialog, which would change slide.
-- The report page builds as it is scrolled: mark a part `on-scroll-*` and `use-build.ts` makes it wait. Its parent is what's watched. Anything moved by scrolling needs `@media screen`, or it prints.
+- The report page builds as it is scrolled: mark a part `on-scroll-*` and `components/use-build.ts` makes it wait. Its parent is what's watched. Anything moved by scrolling needs `@media screen`, or it prints.
 - `src/lib/city.ts` turns the period into towers (a day each, or a week each for a year) whose heights add up to the report's total; `city.tsx` draws them, moving in the story and still on the page and PDF. `poster.tsx` holds the other marks. Any number on them is a real figure.
 - Story motion: hard steps, nothing that flashes the whole screen, looping things carry `.loop` so Pause stops them. With reduced motion the story opens still and silent. Text over a picture needs its own solid ground.
 - Phones open the Year Map as a list. Their choice is saved apart from bigger screens (`src/lib/map-view.ts`).
@@ -59,6 +59,11 @@ Experimental editorial constructivism with digital brutalism. Tokens live in `sr
 - The choice is saved on the profile and in a `theme` cookie, so the server sends the right colours first time. If the database lacks the columns, the app keeps it on the device and says so.
 - Anton for display, Space Grotesk for text, IBM Plex Mono for data.
 - Square corners, thick borders, blueprint grid, diagonal hatch for what isn't built yet. No gradients as decoration, no glass effects, no soft shadows, no generic SaaS cards.
+- Motion across the site lives in `globals.css`. Everyday pages only move in answer to the person: buttons lift and press (`press`), the menu marker slides. The landing page carries the big effects.
+  - `skyline.tsx` is decoration and its heights mean nothing; the report's `city.tsx` is real data. Don't swap them.
+  - `on-scroll-*` parts need `useBuild` above them (`Builds` on the landing page). Layers that shift as you scroll are plain CSS and simply stay put in browsers without scroll timelines.
+  - Anything that keeps moving by itself carries `.loop` inside `[data-stage]`, which needs a pause button. Elsewhere it plays once.
+  - Pages rendered on the server can't call helpers from `ui.tsx`, such as `cx`. The build doesn't catch this; opening the page does.
 - Signature: "2027" drawn in 365 bricks, one per day.
 - Works from 375px up, by keyboard, and with reduced motion. Never rely on colour alone.
 
@@ -114,13 +119,14 @@ Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build` before c
 | 6A Filters and The Numbers | Built |
 | 6B Reflections | Built |
 | 6C Monthly and yearly reports | Built |
-| 7 Polish and deployment | Partly built. Missing: Vercel and an SMTP email service (both need the owner's accounts) |
+| 7 Polish and deployment | Live at https://2027-year-plan-tracker.vercel.app. Missing: an SMTP email service (needs the owner's account) |
 | Reports redesign: music, moving visuals, brutalist style | Built from the owner's reference image |
-| 8 Colour schemes, light and dark mode | Built. `20270103000000_theme.sql` has to be run on the live database for the choice to reach the account |
+| 8 Colour schemes, light and dark mode | Built. `20270103000000_theme.sql` is applied on the live database |
 | 9 More achievements from the user's own goals, habits, plans and analytics | Built, no database change |
 | 10 Photos and media | Set aside by the owner for now |
 | 11 Interactive story: card pack, reveals, carousel, scroll effects | Built, no database change |
-| 12 Motion and brutalist design across the whole site | Asked for by the owner. Plan to be agreed first |
+| 12A Motion and brutalist style: landing page, buttons, menu, loading, sign-in | Built, no database change |
+| 12B The same for Overview, goals, tracker, map and the other pages | Agreed, not started |
 
 ### Decided by the owner for reports
 
